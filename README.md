@@ -189,6 +189,6 @@ This project is developed as academic work. Contact the author for usage permiss
 
 ## Acknowledgments
 
-- [openSenseMap](https://opensensemap.org) by [re:edu / Reedu GmbH & Co. KG](https://reedu.de/) for the open environmental sensor data platform
+- [openSenseMap](https://opensensemap.org) by [openSenseLab gGMBH](https://opensenselab.org/) and [re:edu / Reedu GmbH & Co. KG](https://reedu.de/) for the open environmental sensor data platform
 - [ifgi, University of Münster](https://www.uni-muenster.de/Geoinformatics/) for academic supervision
 - NRW DatabaseConnector framework for the educational foundation
