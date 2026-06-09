@@ -161,7 +161,17 @@ Each scenario contains 3 tasks that progressively build SQL skills using real se
 
 ## Screenshots
 
-*Coming soon*
+### Home Page
+![Home Page](docs/screenshots/opensensemap_edu.png)
+
+### Learning Scenarios
+![Learning Scenarios](docs/screenshots/Scenario.png)
+
+### SQL Task Workspace
+![SQL Task Workspace](docs/screenshots/Task.png)
+
+### Query Results & Map View
+![Query Results and Map View](docs/screenshots/TaskOutput.png)
 
 ---
 
