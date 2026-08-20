@@ -119,7 +119,7 @@ The system updates its real-world database tables daily by running an automated 
 - **Time-Series Tracking** (`measurement`): Curation window isolated to the preceding 24 hours of live collection cycles (~2.6M rows).
 - **Spatial Positioning Coordinates** (`location`): Filters and processes the single latest coordinate profile tracked per mobile or static device.
 
-*Note: Operational script components reside inside `C:\osm_sync\` and are omitted from public version control to protect credentials. Refer to `docs/SYNC_SETUP.md` for specific architectural instructions.*
+*Note: Operational script components reside inside `C:\osm_sync\` and are omitted from public version control to protect credentials.*
 
 ---
 
