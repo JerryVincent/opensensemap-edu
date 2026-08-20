@@ -1,194 +1,151 @@
-# OpenSenseMap Edu
+# openSenseMap Edu
 
-An interactive web-based SQL learning tool that uses real-world environmental sensor data from [openSenseMap](https://opensensemap.org). Built as part of a Master's thesis in Geoinformatics and Spatial Data Science at the University of Münster, extending the NRW DatabaseConnector framework used in German schools.
+An interactive, web-based SQL learning tool that leverages real-world environmental sensor data from openSenseMap. Built as part of a Master's thesis in Geoinformatics and Spatial Data Science at the Institute for Geoinformatics (ifgi), University of Münster, this project serves as a functional scaffolding that extends the NRW DatabaseConnector framework used across schools in North Rhine-Westphalia.
 
-Students learn SQL through narrative-driven scenarios where they explore real sensor networks — querying device locations, filtering by exposure types, joining sensor data with measurements, and analyzing air quality patterns — all on a live-synced dataset from the openSenseMap platform.
+Students interact with SQL through structured, narrative-driven scenarios where they explore real environmental sensor networks. By querying device locations, filtering by exposure configurations, joining station metadata with measurement logs, and examining spatial air quality distributions, learners practice foundational relational mechanics on a live-synced, authentic dataset.
 
 ---
 
 ## Features
 
 ### SQL Learning Environment
-- **Story-based scenarios** with progressive tasks that guide students from basic SELECT queries to JOINs, GROUP BY, and subqueries
-- **Integrated SQL editor** powered by CodeMirror with syntax highlighting, auto-completion, and Ctrl+Enter execution
-- **Automatic query validation** that compares student results against sample solutions (row count, column count, data values)
-- **Instant feedback** with targeted hints when queries are incorrect
-- **SQL Playground** for free-form practice outside of guided scenarios
+- **Narrative-Driven Scenarios:** Progressive tasks that guide students from basic `SELECT` projections to structured `JOIN` conditions, `GROUP BY` aggregations, and subqueries.
+- **Integrated Workspace:** An in-browser SQL editor powered by CodeMirror, complete with syntax highlighting, automatic completion triggers, and `Ctrl+Enter` code execution.
+- **Automated Query Validation:** A dual-layer safety validation system that parses student schemas against sample database solution profiles (cross-checking row count, column dimensions, and exact cell values).
+- **Targeted Feedback:** Provides automated scaffolding hints and semantic corrections when an executed query encounters syntax anomalies or data mismatches.
+- **SQL Playground:** A sandboxed environment allowing for unguided, free-form query experimentation outside the rigid scenario paths.
 
-### Geographic Visualization
-- **Interactive map view** with Leaflet.js that automatically detects latitude/longitude columns in query results
-- **Custom senseBox markers** color-coded by exposure type (outdoor, indoor, mobile)
-- **Marker clustering** for large result sets with animated drop-in effects
-- **Styled popups** showing all query result fields for each device
-- **Auto-centering** that fits the map to query results
+### Geographic and Spatial Interpretation
+- **Interactive Leaflet Map:** Automatically parses and evaluates latitude/longitude coordinate matrices present within query result rows to generate dynamic geographical overlays.
+- **Color-Coded Exposure Markers:** Visually classifies senseBox markers based on station environment configurations (`indoor`, `outdoor`, `mobile`).
+- **Cluster Management:** Handles dense spatial result sets natively through Leaflet.MarkerCluster configurations, incorporating clean drop-in rendering paths.
+- **Contextual Popups:** Renders responsive data popups showing all retrieved database fields directly on the targeted map coordinate.
+- **Dynamic View Bounds:** Auto-centers and maps the viewport camera to perfectly fit the geometric boundaries of the retrieved query set.
 
-### Progress Tracking
-- **User authentication** with role-based access (Student, Teacher, Admin)
-- **Per-task completion tracking** with green checkmarks in the sidebar
-- **Next task navigation** that prompts students to continue after completing a task
-- **Scenario-level progress bars** showing completion percentage on the scenarios list page
-- **Completion badges** and status indicators (Not Started → In Progress → Completed)
+### Progress and Session Tracking
+- **Role-Based Authentication:** Clean user management isolation partitioning pathways for Students, Teachers, and Administrators.
+- **Granular Progress Checkmarks:** Real-time per-task tracking indicated by automated checklist states in the workspace sidebar.
+- **Linear Workspace Navigation:** Prompts students with structured transition paths to the next curricular milestone immediately upon target validation.
+- **Scenario Metrics:** Employs progress gauges on the main dashboard indicating structural completion percentages.
 
 ### Administration
-- **Admin dashboard** for managing users, scenarios, and tasks
-- **Scenario & task editor** for creating new learning content
-- **Student progress monitoring** across all scenarios
+- **Unified Control Dashboard:** Admin tools for real-time user provision, scenario publishing, and schema task management.
+- **Integrated Scenario Builder:** An administrative workspace interface for modifying learning objectives, narrative arcs, and sample solution keys.
+- **Classroom Monitoring Logs:** Provides instructors with descriptive progress overviews across all active student cohorts.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Backend | Java 21, Spring Boot 3.x |
-| Security | Spring Security with role-based access |
-| Database | PostgreSQL 17 with PostGIS |
-| ORM | Spring Data JPA / Hibernate |
-| Frontend | Thymeleaf, Bootstrap 5, CodeMirror |
-| Maps | Leaflet.js, Leaflet.MarkerCluster |
-| Data Source | openSenseMap Production Database (daily sync) |
+| Architecture Layer | Core Technology Component |
+|---|---|
+| **Backend Framework** | Java 21, Spring Boot 3.x |
+| **Security Layer** | Spring Security (Role-Based Access Controls) |
+| **Relational Database** | PostgreSQL 17 with PostGIS Extensions |
+| **Persistence / ORM** | Spring Data JPA / Hibernate Core |
+| **Template Engine** | Thymeleaf, Bootstrap 5 UI, CodeMirror Editor |
+| **Mapping Engine** | Leaflet.js, Leaflet.MarkerCluster |
+| **Data Engine Feed** | openSenseMap Production API (Automated Daily Synchronization) |
 
 ---
 
 ## Database Architecture
 
-The application uses a single PostgreSQL database combining two schemas:
+The system coordinates a single PostgreSQL database instance integrating two distinct operational schemas:
 
-**openSenseMap tables** (synced from production):
-- `device` — senseBox stations with location, exposure type, model info
-- `sensor` — individual sensors attached to devices
-- `measurement` — time-series sensor readings (last 24h synced daily)
-- `location`, `device_to_location` — device position history
+### openSenseMap Production Mirror Tables (Daily Sync Pipeline)
+- `device` — Real senseBox deployment profiles containing unique identifiers, metadata tags, model configurations, and physical exposure parameters.
+- `sensor` — Distinct hardware sensor profiles mapped to their parent device.
+- `measurement` — Time-series logging records containing environmental sensor readings captured over the previous 24 hours.
+- `location` & `device_to_location` — Structural positioning registries tracking spatial and historical tracking coordinates.
 
-**Educational tables** (application-managed):
-- `edu_user` — students, teachers, admins with authentication
-- `scenario` — learning scenarios with stories, objectives, difficulty levels
-- `task` — individual SQL tasks with sample solutions and hints
-- `query_submission` — student query attempts with correctness tracking
-- `user_progress` — per-scenario completion and scoring
+### Educational Management Tables (Application Domain)
+- `edu_user` — Core user authentication records isolating student, instructor, and system admin accounts.
+- `scenario` — Narrative learning modules tracking contextual story plots, educational objectives, and target difficulty scales.
+- `task` — Distinct task nodes encapsulating standard SQL instructions, correct sample validation keys, and targeted hints.
+- `query_submission` — Analytical logging tables tracking student query history and validation outcomes.
+- `user_progress` — Consolidated progress tracking logs monitoring completion metrics and execution success parameters.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-- Java 21+
-- Maven 3.8+
-- PostgreSQL 17+
-- A local database named `opensensemap_edu`
+- Java Development Kit (JDK) 21 or higher
+- Apache Maven 3.8+
+- PostgreSQL 17+ (configured with PostGIS components)
+- A target relational database instance initialized as `opensensemap_edu`
 
-### Setup
+### Configuration and Execution
 
-1. **Clone the repository**
+1. **Clone the Source Tree:**
    ```bash
    git clone https://github.com/JerryVincent/opensensemap-edu.git
    cd opensensemap-edu
    ```
 
-2. **Configure the database** in `src/main/resources/application.properties`:
+2. **Configure Database Target Strings:**
+   Adjust your structural connection lines inside `src/main/resources/application.properties` to target your local PostgreSQL credentials:
    ```properties
    spring.datasource.url=jdbc:postgresql://localhost:5432/opensensemap_edu
-   spring.datasource.username=your_username
-   spring.datasource.password=your_password
+   spring.datasource.username=your_database_username
+   spring.datasource.password=your_secure_password
    ```
 
-3. **Run database migrations** — Flyway migrations in `src/main/resources/db/migration/` will auto-run on startup
+3. **Database Migrations:**
+   Database schema structures are version-controlled via Flyway. SQL migration assets inside `src/main/resources/db/migration/` automatically build out tables on system startup.
 
-4. **Build and run**
+4. **Compile and Run via Maven:**
    ```bash
    mvn spring-boot:run
    ```
 
-5. **Access the application** at `http://localhost:8080`
+5. **Access the Local Workspace:**
+   Open a browser window and navigate to: `http://localhost:8080`
 
-### Default Accounts
-| Username | Password | Role |
-|----------|----------|------|
-| admin | admin123 | ADMIN |
-| student | student123 | STUDENT |
+### Default Authentication Credentials
 
----
-
-## Data Sync
-
-The application syncs real data from the openSenseMap production database daily via a PowerShell script:
-
-- **Small tables** (user, profile, device, sensor): full sync
-- **Measurements**: last 24 hours only (~2.6M rows)
-- **Locations**: latest position per device only
-
-Sync scripts are located in `C:\osm_sync\` (not committed — they contain database credentials). See `SYNC_SETUP.md` for configuration details.
+| Username | Password | Assigned System Role |
+|---|---|---|
+| `admin` | `admin123` | `ADMIN` (Full Dashboard Privileges) |
+| `student` | `student123` | `STUDENT` (Standard Workspace Access) |
 
 ---
 
-## Project Structure
+## Data Synchronization Workflow
 
-```
-src/main/
-├── java/com/opensensemap/edu/
-│   ├── controller/          # Web + REST controllers
-│   │   ├── HomeController   # Pages: home, scenarios, workspace, playground
-│   │   ├── QueryController  # REST API for query execution
-│   │   └── AdminController  # Admin dashboard
-│   ├── model/entity/        # JPA entities
-│   ├── repository/          # Spring Data JPA repositories
-│   ├── service/             # Business logic
-│   │   ├── QueryExecutionService  # SQL execution + validation
-│   │   └── UserService            # Authentication + user management
-│   └── config/              # Security, database config
-├── resources/
-│   ├── templates/           # Thymeleaf HTML templates
-│   │   ├── task/workspace.html    # SQL editor + map + results
-│   │   ├── scenarios/list.html    # Scenario browser with progress
-│   │   └── playground.html        # Free-form SQL playground
-│   ├── db/migration/        # Flyway SQL migrations
-│   └── application.properties
-```
+The system updates its real-world database tables daily by running an automated synchronization script against the openSenseMap production environment:
+- **Structural Metadata Tables** (`user`, `profile`, `device`, `sensor`): Completes a full clean refresh of structural states.
+- **Time-Series Tracking** (`measurement`): Curation window isolated to the preceding 24 hours of live collection cycles (~2.6M rows).
+- **Spatial Positioning Coordinates** (`location`): Filters and processes the single latest coordinate profile tracked per mobile or static device.
+
+*Note: Operational script components reside inside `C:\osm_sync\` and are omitted from public version control to protect credentials.*
 
 ---
 
-## Learning Scenarios
+## Core Learning Scenarios
 
-The application ships with three scenarios:
+The system deploys natively with three curriculum-aligned learning tracks:
 
-1. **Getting Started with SQL** (Beginner) — SELECT, column selection, WHERE filtering
-2. **Air Quality Detective** (Intermediate) — LIKE patterns, JOINs, time-based filtering
-3. **Sensor Network Analyst** (Advanced) — COUNT, GROUP BY, AVG, subqueries, ORDER BY
-
-Each scenario contains 3 tasks that progressively build SQL skills using real sensor data.
+1. **Getting Started with SQL (Beginner Level):** Targets foundational projections (`SELECT`), structural column filtering, and conditional statements (`WHERE`).
+2. **Air Quality Detective (Intermediate Level):** Explores pattern filters (`LIKE`), multi-table relational mappings (`JOIN`), and temporal evaluation conditions.
+3. **Sensor Network Analyst (Advanced Level):** Deepens skills across row metrics (`COUNT`, `AVG`), aggregation buckets (`GROUP BY`), array rankings (`ORDER BY`), and nested subqueries.
 
 ---
 
-## Screenshots
+## Thesis Research Context
 
-### Home Page
-![Home Page](docs/screenshots/opensensemap_edu.png)
+This platform forms the technical artifact of an M.Sc. thesis completed within the **Geoinformatics and Spatial Data Science** framework at the Institute for Geoinformatics (ifgi), University of Münster. 
 
-### Learning Scenarios
-![Learning Scenarios](docs/screenshots/Scenario.png)
+The research evaluates the **feasibility and student reception** of using authentic spatial data streams to fulfill standard secondary database curriculum requirements. Student motivational feedback and workspace experiences were collected during an empirical user study conducted at the **Ratsgymnasium Münster**. 
 
-### SQL Task Workspace
-![SQL Task Workspace](docs/screenshots/Task.png)
-
-### Query Results & Map View
-![Query Results and Map View](docs/screenshots/TaskOutput.png)
+The evaluation framework leverages an adapted **ICODE_MS questionnaire instrument**, grounded firmly in psychological goal-orientation theory and styled after German educational motivation tracking standards (SELLMO). 
 
 ---
 
-## Thesis Context
+## License & Acknowledgments
 
-This project is part of a Master's thesis at the [Institute for Geoinformatics (ifgi)](https://www.uni-muenster.de/Geoinformatics/), University of Münster. The research investigates how real-world spatial data can enhance database education, with a focus on student motivation measured via the SELLMO instrument. A user study with school students in Münster evaluates the tool's effectiveness.
-
----
-
-## License
-
-This project is developed as academic work. Contact the author for usage permissions.
-
----
-
-## Acknowledgments
-
-- [openSenseMap](https://opensensemap.org) by [re:edu / Reedu GmbH & Co. KG](https://reedu.de/) for the open environmental sensor data platform
-- [ifgi, University of Münster](https://www.uni-muenster.de/Geoinformatics/) for academic supervision
-- NRW DatabaseConnector framework for the educational foundation
+- **Development Context:** This project was engineered strictly as academic master's thesis work. Contact the author directly for operational deployment permissions or licensing requests.
+- **openSenseMap Platform:** Core environmental datasets are provided via open API models by the [openSenseLab gGMBH](https://opensenselab.org/) and [re:edu / Reedu GmbH & Co. KG](https://reedu.de/).
+- **Institutional Supervision:** Academic engineering direction and research facilities were provided by the **Institute for Geoinformatics (ifgi), University of Münster**.
+- **Curricular Foundation:** Technical core designs extend the standard pedagogical Java logic formulated by the **NRW DatabaseConnector** framework distributed by QUA-LiS NRW.
