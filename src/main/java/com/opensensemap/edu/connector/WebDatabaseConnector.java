@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * WebDatabaseConnector - Extended version of NRW DatabaseConnector for web applications
@@ -23,6 +24,16 @@ import java.util.Map;
  */
 @Component
 public class WebDatabaseConnector {
+
+    /** Statements students must never run (matched as whole words). */
+    private static final String[] FORBIDDEN_KEYWORDS = {
+            "DROP", "DELETE", "INSERT", "UPDATE", "TRUNCATE",
+            "ALTER", "CREATE", "GRANT", "REVOKE", "EXECUTE",
+            "CALL", "EXEC", "COPY", "VACUUM"
+    };
+
+    /** A single-quoted SQL string literal, including escaped quotes ('it''s'). */
+    private static final Pattern STRING_LITERAL = Pattern.compile("'(?:[^']|'')*'");
 
     private final DataSource dataSource;
     private QueryResult currentQueryResult = null;
@@ -163,15 +174,13 @@ public class WebDatabaseConnector {
                             upperQuery.split("\\s+")[0]);
         }
 
-        // Blacklist dangerous keywords (check in cleaned query)
-        String[] forbiddenKeywords = {
-                "DROP", "DELETE", "INSERT", "UPDATE", "TRUNCATE",
-                "ALTER", "CREATE", "GRANT", "REVOKE", "EXECUTE",
-                "CALL", "EXEC", "COPY", "VACUUM"
-        };
-
-        for (String keyword : forbiddenKeywords) {
-            if (upperQuery.contains(keyword)) {
+        // Blacklist dangerous keywords (check in cleaned query).
+        // Match whole words only, so column names such as created_at or
+        // updated_at are not mistaken for CREATE / UPDATE, and ignore text
+        // inside string literals (e.g. WHERE title = 'Update').
+        String upperWithoutLiterals = STRING_LITERAL.matcher(upperQuery).replaceAll("''");
+        for (String keyword : FORBIDDEN_KEYWORDS) {
+            if (Pattern.compile("\\b" + keyword + "\\b").matcher(upperWithoutLiterals).find()) {
                 return new SecurityValidation(false,
                         "Keyword '" + keyword + "' is not allowed in educational mode");
             }
