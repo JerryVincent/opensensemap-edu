@@ -4,11 +4,15 @@
 -- Student SQL runs as "edu_query", which can only read sensor data.
 -- PostgreSQL itself enforces this, however a query is written.
 --
--- Run as a database superuser/owner, AFTER restoring or rebuilding the
--- tables. Safe to run more than once. Needs psql 14+.
+-- Run as a database superuser/owner, AFTER running schema.sql.
+-- Safe to run more than once. Needs psql 14+.
 --
 --   export EDU_QUERY_PASSWORD='<a long random password>'
 --   psql "<connection URL>" -f sql/secure_student_queries.sql
+--
+-- For Supabase (without psql): run the statements inside the BEGIN/COMMIT
+-- block individually in the Supabase SQL Editor, replacing
+-- :'query_password' with your actual password in single quotes.
 --
 -- The app needs the same password (EDU_QUERY_PASSWORD, see README).
 -- =====================================================================
@@ -66,6 +70,15 @@ BEGIN
     END IF;
   END LOOP;
 END $$;
+
+-- RLS policies: allow edu_query to SELECT from data tables.
+-- (RLS must already be enabled on these tables - see schema.sql)
+CREATE POLICY IF NOT EXISTS edu_query_select_device
+    ON device FOR SELECT TO edu_query USING (true);
+CREATE POLICY IF NOT EXISTS edu_query_select_sensor
+    ON sensor FOR SELECT TO edu_query USING (true);
+CREATE POLICY IF NOT EXISTS edu_query_select_measurement
+    ON measurement FOR SELECT TO edu_query USING (true);
 
 -- Final check: abort if edu_query can still reach anything else, for
 -- example through rights granted to PUBLIC.
