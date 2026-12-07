@@ -214,11 +214,15 @@ ALTER TABLE query_submission ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_progress ENABLE ROW LEVEL SECURITY;
 
 -- Allow edu_query to read sensor data tables
-CREATE POLICY IF NOT EXISTS edu_query_select_device
+-- (DROP + CREATE instead of IF NOT EXISTS for PostgreSQL < 16 compatibility)
+DROP POLICY IF EXISTS edu_query_select_device ON device;
+CREATE POLICY edu_query_select_device
     ON device FOR SELECT TO edu_query USING (true);
 
-CREATE POLICY IF NOT EXISTS edu_query_select_sensor
+DROP POLICY IF EXISTS edu_query_select_sensor ON sensor;
+CREATE POLICY edu_query_select_sensor
     ON sensor FOR SELECT TO edu_query USING (true);
 
-CREATE POLICY IF NOT EXISTS edu_query_select_measurement
+DROP POLICY IF EXISTS edu_query_select_measurement ON measurement;
+CREATE POLICY edu_query_select_measurement
     ON measurement FOR SELECT TO edu_query USING (true);
