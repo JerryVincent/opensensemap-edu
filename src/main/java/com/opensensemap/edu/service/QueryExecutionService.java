@@ -156,8 +156,9 @@ public class QueryExecutionService {
         result.setFeedback(feedback);
         result.setErrorMessage(errorMessage);
 
-        // Only save submission and update progress if user is logged in
-        if (userId != null) {
+        // Only save submission and update progress if user is logged in AND
+        // there is an associated task (playground queries have no task).
+        if (userId != null && task != null) {
             EduUser user = userRepository.findById(userId).orElse(null);
 
             if (user != null) {
@@ -170,7 +171,7 @@ public class QueryExecutionService {
                 result.setSubmissionId(submission.getId());
 
                 // Update user progress if correct
-                if (isCorrect && task != null) {
+                if (isCorrect) {
                     updateUserProgress(user, task);
                 }
             }

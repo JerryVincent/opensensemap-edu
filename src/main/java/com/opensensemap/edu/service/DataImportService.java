@@ -105,7 +105,7 @@ public class DataImportService {
             int totalMeasurements = 0;
 
             for (double[] bbox : BOUNDING_BOXES) {
-                String regionName = String.format("lat[%.2f-%.2f] lon[%.2f-%.2f]",
+                String regionName = String.format(Locale.US, "lat[%.2f-%.2f] lon[%.2f-%.2f]",
                         bbox[0], bbox[1], bbox[2], bbox[3]);
                 logger.info("Fetching boxes for region: {}", regionName);
 
@@ -173,7 +173,7 @@ public class DataImportService {
     private List<JsonNode> fetchBoxes(double[] bbox) throws Exception {
         // API: /boxes?bbox=lon_min,lat_min,lon_max,lat_max&format=json
         // Note: omit full=true to keep response size manageable (sensors are included by default)
-        String url = String.format(
+        String url = String.format(Locale.US,
                 "%s/boxes?bbox=%.4f,%.4f,%.4f,%.4f&format=json",
                 apiBaseUrl, bbox[2], bbox[0], bbox[3], bbox[1]);
 
@@ -231,9 +231,9 @@ public class DataImportService {
         if (createdAt == null) createdAt = Timestamp.from(Instant.now());
         if (updatedAt == null) updatedAt = createdAt;
 
-        // Tags
+        // Tags — the API field is "grouptag"
         List<String> tags = new ArrayList<>();
-        box.path("gropiusTag").forEach(t -> tags.add(t.asText()));
+        box.path("grouptag").forEach(t -> tags.add(t.asText()));
         // Also check "tag" field which some boxes use
         if (tags.isEmpty()) {
             box.path("tag").forEach(t -> tags.add(t.asText()));
@@ -288,7 +288,7 @@ public class DataImportService {
                     String insertSensor = """
                         INSERT INTO sensor (id, title, unit, sensor_type, icon, status,
                             created_at, updated_at, device_id, "lastMeasurement")
-                        VALUES (?, ?, ?, ?, ?, 'ACTIVE'::text, ?, ?, ?, ?::jsonb)
+                        VALUES (?, ?, ?, ?, ?, 'active'::text, ?, ?, ?, ?::jsonb)
                         ON CONFLICT (id) DO NOTHING
                         """;
 
@@ -311,7 +311,7 @@ public class DataImportService {
                         int mCount = importMeasurements(conn, boxId, sensorId);
                         measurementCount += mCount;
                     } catch (Exception e) {
-                        logger.debug("    No measurements for sensor {}: {}", sensorId, e.getMessage());
+                        logger.warn("    No measurements for sensor {}: {}", sensorId, e.getMessage());
                     }
                 }
             }
