@@ -1,135 +1,187 @@
 # openSenseMap Edu
 
-An interactive, web-based SQL learning tool that leverages real-world environmental sensor data from openSenseMap. Built as part of a Master's thesis in Geoinformatics and Spatial Data Science at the Institute for Geoinformatics (ifgi), University of Münster, this project serves as a functional scaffolding that extends the NRW DatabaseConnector framework used across schools in North Rhine-Westphalia.
+An interactive, web-based SQL learning tool built on real environmental sensor data from [openSenseMap](https://opensensemap.org). It was developed as part of a Master's thesis in Geoinformatics and Spatial Data Science at the Institute for Geoinformatics (ifgi), University of Münster, and extends the NRW DatabaseConnector framework used in schools across North Rhine-Westphalia.
 
-Students interact with SQL through structured, narrative-driven scenarios where they explore real environmental sensor networks. By querying device locations, filtering by exposure configurations, joining station metadata with measurement logs, and examining spatial air quality distributions, learners practice foundational relational mechanics on a live-synced, authentic dataset.
+Students learn SQL through story-based scenarios: they locate sensor stations, filter and join their data, hunt down faulty readings and analyse air quality. Query results that contain coordinates are drawn on a map.
+
+---
+
+## Learning Scenarios
+
+Seven scenarios with 34 tasks, from first `SELECT` to subqueries:
+
+| # | Scenario | Level | Tasks | Time | SQL topics |
+|---|---|---|---|---|---|
+| 1 | 🎓 Getting Started with SQL | Beginner | 6 | 20 min | `SELECT`, `WHERE`, `LIKE`, `LIMIT`, `COUNT` |
+| 2 | 🕵️ Air Quality Detective | Intermediate | 5 | 30 min | `JOIN`, `GROUP BY`, `HAVING`, `ORDER BY`, views |
+| 3 | 🔍 Sensor Network Analyst | Advanced | 3 | 25 min | `GROUP BY`, `AVG`, `ORDER BY`, subqueries |
+| 4 | 🗺️ Sensor Map of Münster | Beginner | 6 | 25 min | `BETWEEN`, `AND`, `COUNT`, sorting, arrays, maps |
+| 5 | 🩺 Sensor Doctor | Intermediate | 5 | 30 min | `MIN`/`MAX`, `OR`, `DISTINCT`, three-table `JOIN`, `NOT BETWEEN` |
+| 6 | 😷 Fine Dust Alarm | Advanced | 5 | 40 min | `AVG`, `ROUND`, `HAVING`, `CASE`, `EXTRACT` |
+| 7 | 📻 School Radio Weather Report | Expert | 4 | 45 min | subqueries in `WHERE`/`HAVING`, `CASE` with `GROUP BY` |
 
 ---
 
 ## Features
 
-### SQL Learning Environment
-- **Narrative-Driven Scenarios:** Progressive tasks that guide students from basic `SELECT` projections to structured `JOIN` conditions, `GROUP BY` aggregations, and subqueries.
-- **Integrated Workspace:** An in-browser SQL editor powered by CodeMirror, complete with syntax highlighting, automatic completion triggers, and `Ctrl+Enter` code execution.
-- **Automated Query Validation:** A dual-layer safety validation system that parses student schemas against sample database solution profiles (cross-checking row count, column dimensions, and exact cell values).
-- **Targeted Feedback:** Provides automated scaffolding hints and semantic corrections when an executed query encounters syntax anomalies or data mismatches.
-- **SQL Playground:** A sandboxed environment allowing for unguided, free-form query experimentation outside the rigid scenario paths.
+### SQL learning
+- **Task workspace:** SQL editor (CodeMirror) with syntax highlighting, `Ctrl+Enter` to run, optional hints and a database schema diagram.
+- **Automatic checking:** runs the task's sample solution live and compares row count, column count and values. Row order and column names don't matter.
+- **Feedback:** explains SQL errors and how a result differs from the expected one.
+- **SQL Playground:** free experimentation outside the scenarios.
 
-### Geographic and Spatial Interpretation
-- **Interactive Leaflet Map:** Automatically parses and evaluates latitude/longitude coordinate matrices present within query result rows to generate dynamic geographical overlays.
-- **Color-Coded Exposure Markers:** Visually classifies senseBox markers based on station environment configurations (`indoor`, `outdoor`, `mobile`).
-- **Cluster Management:** Handles dense spatial result sets natively through Leaflet.MarkerCluster configurations, incorporating clean drop-in rendering paths.
-- **Contextual Popups:** Renders responsive data popups showing all retrieved database fields directly on the targeted map coordinate.
-- **Dynamic View Bounds:** Auto-centers and maps the viewport camera to perfectly fit the geometric boundaries of the retrieved query set.
+### Map view
+- Appears when a result contains latitude and longitude columns, and zooms to fit the results.
+- Clustered markers, coloured by exposure (`indoor`, `outdoor`, `mobile`).
+- Clicking a marker shows the station's query results in a popup.
 
-### Progress and Session Tracking
-- **Role-Based Authentication:** Clean user management isolation partitioning pathways for Students, Teachers, and Administrators.
-- **Granular Progress Checkmarks:** Real-time per-task tracking indicated by automated checklist states in the workspace sidebar.
-- **Linear Workspace Navigation:** Prompts students with structured transition paths to the next curricular milestone immediately upon target validation.
-- **Scenario Metrics:** Employs progress gauges on the main dashboard indicating structural completion percentages.
+### Accounts and progress
+- Scenarios and the playground work without an account; logging in saves progress.
+- Logged-in users get per-task checkmarks, points, a dashboard and their submission history.
 
-### Administration
-- **Unified Control Dashboard:** Admin tools for real-time user provision, scenario publishing, and schema task management.
-- **Integrated Scenario Builder:** An administrative workspace interface for modifying learning objectives, narrative arcs, and sample solution keys.
-- **Classroom Monitoring Logs:** Provides instructors with descriptive progress overviews across all active student cohorts.
+| Role | Access |
+|---|---|
+| `STUDENT` | Scenarios, dashboard and history |
+| `TEACHER` | Currently the same as `STUDENT` |
+| `ADMIN` | Also the admin area: create, edit and publish scenarios, and manage tasks and users |
+
+### Query restrictions
+- Student SQL runs as a separate database user, `edu_query`, that can only read sensor data. The app won't start if that user can read account data.
+- A single `SELECT` statement per query, run on a read-only connection with a 10-second timeout.
+- At most 500 rows are displayed; checking uses the full result.
 
 ---
 
 ## Tech Stack
 
-| Architecture Layer | Core Technology Component |
+| Layer | Technology |
 |---|---|
-| **Backend Framework** | Java 21, Spring Boot 3.x |
-| **Security Layer** | Spring Security (Role-Based Access Controls) |
-| **Relational Database** | PostgreSQL 17 with PostGIS Extensions |
-| **Persistence / ORM** | Spring Data JPA / Hibernate Core |
-| **Template Engine** | Thymeleaf, Bootstrap 5 UI, CodeMirror Editor |
-| **Mapping Engine** | Leaflet.js, Leaflet.MarkerCluster |
-| **Data Engine Feed** | openSenseMap Production API (Automated Daily Synchronization) |
+| Backend | Java, Spring Boot 3.5, Spring Security |
+| Database | PostgreSQL 17 with PostGIS, Spring Data JPA / Hibernate |
+| Frontend | Thymeleaf, Bootstrap 5, CodeMirror 5 |
+| Maps | Leaflet, Leaflet.MarkerCluster |
+| Build and deployment | Maven, Docker, GitHub Actions |
 
 ---
 
-## Database Architecture
+## Database
 
-The system coordinates a single PostgreSQL database instance integrating two distinct operational schemas:
+One PostgreSQL database holds both the sensor data and the application data.
 
-### openSenseMap Production Mirror Tables (Daily Sync Pipeline)
-- `device` — Real senseBox deployment profiles containing unique identifiers, metadata tags, model configurations, and physical exposure parameters.
-- `sensor` — Distinct hardware sensor profiles mapped to their parent device.
-- `measurement` — Time-series logging records containing environmental sensor readings captured over the previous 24 hours.
-- `location` & `device_to_location` — Structural positioning registries tracking spatial and historical tracking coordinates.
+**openSenseMap data**
+- `device`: senseBox stations, with name, exposure, model and coordinates
+- `sensor`: the sensors belonging to each device
+- `measurement`: sensor readings from the last 24 hours
+- `location`, `device_to_location`: device positions
+- `view_devices`, `view_sensors`, `view_measurements`, `view_recent_measurements`: simplified views for queries
 
-### Educational Management Tables (Application Domain)
-- `edu_user` — Core user authentication records isolating student, instructor, and system admin accounts.
-- `scenario` — Narrative learning modules tracking contextual story plots, educational objectives, and target difficulty scales.
-- `task` — Distinct task nodes encapsulating standard SQL instructions, correct sample validation keys, and targeted hints.
-- `query_submission` — Analytical logging tables tracking student query history and validation outcomes.
-- `user_progress` — Consolidated progress tracking logs monitoring completion metrics and execution success parameters.
+**Application data**
+- `edu_user`: accounts and roles
+- `scenario`, `task`: learning content, including hints and sample solutions
+- `query_submission`: submitted queries and their results
+- `user_progress`: progress and score per scenario
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-- Java Development Kit (JDK) 21 or higher
-- Apache Maven 3.8+
-- PostgreSQL 17+ (configured with PostGIS components)
-- A target relational database instance initialized as `opensensemap_edu`
+- JDK 21 (used by CI and Docker)
+- PostgreSQL 17 with PostGIS
+- An existing `opensensemap_edu` database with the tables, sensor data and first three scenarios
 
-### Configuration and Execution
+> **Note:** This repository does not include the base schema or data, and the app does not create tables locally. Restore them from a database backup first.
 
-1. **Clone the Source Tree:**
+### Run locally
+
+1. **Clone the repository**
    ```bash
    git clone https://github.com/JerryVincent/opensensemap-edu.git
    cd opensensemap-edu
    ```
 
-2. **Configure Database Target Strings:**
-   Adjust your structural connection lines inside `src/main/resources/application.properties` to target your local PostgreSQL credentials:
+2. **Set your database connection** in `src/main/resources/application.properties`
    ```properties
    spring.datasource.url=jdbc:postgresql://localhost:5432/opensensemap_edu
-   spring.datasource.username=your_database_username
-   spring.datasource.password=your_secure_password
+   spring.datasource.username=your_username
+   spring.datasource.password=your_password
    ```
 
-3. **Database Migrations:**
-   Database schema structures are version-controlled via Flyway. SQL migration assets inside `src/main/resources/db/migration/` automatically build out tables on system startup.
-
-4. **Compile and Run via Maven:**
+3. **Add the latest scenarios and fixes** (safe to run more than once)
    ```bash
-   mvn spring-boot:run
+   psql -h localhost -U your_username -d opensensemap_edu -f sql/update_remote.sql
    ```
 
-5. **Access the Local Workspace:**
-   Open a browser window and navigate to: `http://localhost:8080`
+4. **Create the restricted login for student queries**
+   ```bash
+   export EDU_QUERY_PASSWORD='a-long-random-password'
+   psql -h localhost -U your_username -d opensensemap_edu -f sql/secure_student_queries.sql
+   ```
+   Save the same password in `application-local.properties` in the project root (ignored by Git):
+   ```properties
+   edu.query.datasource.password=a-long-random-password
+   ```
 
-### Default Authentication Credentials
+5. **Start the app** (on Windows, use `mvnw.cmd`)
+   ```bash
+   ./mvnw spring-boot:run
+   ```
 
-| Username | Password | Assigned System Role |
+6. Open <http://localhost:8080>
+
+### Default accounts
+
+Created automatically on startup. **Change these passwords before deploying publicly.**
+
+| Username | Password | Role |
 |---|---|---|
-| `admin` | `admin123` | `ADMIN` (Full Dashboard Privileges) |
-| `student` | `student123` | `STUDENT` (Standard Workspace Access) |
+| `admin` | `admin123` | `ADMIN` |
+| `student` | `student123` | `STUDENT` |
+
+### SQL scripts
+
+| Script | Purpose |
+|---|---|
+| `sql/secure_student_queries.sql` | Creates the restricted login for student queries; run again after rebuilding tables |
+| `sql/update_remote.sql` | All scenario content (both scripts below) in one file, for local or deployed databases |
+| `sql/additional_scenarios.sql` | Adds scenarios 4–7 |
+| `sql/fix_existing_tasks.sql` | Corrects tasks and fills in missing times for scenarios 1–3 |
 
 ---
 
-## Data Synchronization Workflow
+## Deployment
 
-The system updates its real-world database tables daily by running an automated synchronization script against the openSenseMap production environment:
-- **Structural Metadata Tables** (`user`, `profile`, `device`, `sensor`): Completes a full clean refresh of structural states.
-- **Time-Series Tracking** (`measurement`): Curation window isolated to the preceding 24 hours of live collection cycles (~2.6M rows).
-- **Spatial Positioning Coordinates** (`location`): Filters and processes the single latest coordinate profile tracked per mobile or static device.
+The `Dockerfile` builds and runs the app. Set these environment variables:
 
-*Note: Operational script components reside inside `C:\osm_sync\` and are omitted from public version control to protect credentials.*
+| Variable | Value |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `production` |
+| `SPRING_DATASOURCE_URL` | JDBC URL, e.g. `jdbc:postgresql://host:5432/dbname` |
+| `SPRING_DATASOURCE_USERNAME` | Database user |
+| `SPRING_DATASOURCE_PASSWORD` | Database password |
+| `EDU_QUERY_PASSWORD` | Password of the `edu_query` database user (required) |
+| `PORT` | Optional; defaults to `10000` |
+
+Before the first deployment, create that user by running `sql/secure_student_queries.sql` on the deployed database.
+
+To update the content of a deployed database:
+
+```bash
+psql "<connection URL>" -f sql/update_remote.sql
+```
+
+GitHub Actions builds every push and pull request to `main`. Tests are currently skipped.
 
 ---
 
-## Core Learning Scenarios
+## Data Synchronization
 
-The system deploys natively with three curriculum-aligned learning tracks:
+A separate script refreshes the openSenseMap data daily:
+- **Device and sensor data:** full refresh, including owner accounts (`user`, `profile`)
+- **Measurements:** the last 24 hours (about 2.6 million rows)
+- **Locations:** the latest position of each device
 
-1. **Getting Started with SQL (Beginner Level):** Targets foundational projections (`SELECT`), structural column filtering, and conditional statements (`WHERE`).
-2. **Air Quality Detective (Intermediate Level):** Explores pattern filters (`LIKE`), multi-table relational mappings (`JOIN`), and temporal evaluation conditions.
-3. **Sensor Network Analyst (Advanced Level):** Deepens skills across row metrics (`COUNT`, `AVG`), aggregation buckets (`GROUP BY`), array rankings (`ORDER BY`), and nested subqueries.
+The script is not part of this repository because it contains credentials.
 
 ---
 

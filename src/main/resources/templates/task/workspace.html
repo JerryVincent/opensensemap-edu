@@ -343,6 +343,22 @@
             margin: 0 !important;
         }
 
+        /* Close button: white on a dark circle so it stands out on the green header */
+        .leaflet-container a.leaflet-popup-close-button {
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            font: bold 18px/24px Tahoma, Verdana, sans-serif;
+            color: #fff !important;
+            background: rgba(0,0,0,0.45);
+            border-radius: 50%;
+        }
+        .leaflet-container a.leaflet-popup-close-button:hover,
+        .leaflet-container a.leaflet-popup-close-button:focus {
+            background: rgba(0,0,0,0.7);
+        }
+
         .sensebox-popup {
             min-width: 220px;
             max-width: 280px;
@@ -352,13 +368,14 @@
         .sensebox-popup-header {
             background: linear-gradient(135deg, #4eaf47 0%, #3a8f34 100%);
             color: white;
-            padding: 10px 14px;
+            padding: 10px 40px 10px 14px;
             font-weight: 600;
             font-size: 0.9rem;
             display: flex;
             align-items: center;
             gap: 8px;
         }
+        .sensebox-popup-header svg { flex-shrink: 0; }
 
         .sensebox-popup-body {
             padding: 10px 14px;
@@ -796,7 +813,6 @@
     /*<![CDATA[*/
     const taskId = /*[[${task.id}]]*/ 1;
     const scenarioId = /*[[${scenario.id}]]*/ 1;
-    const currentUserId = /*[[${currentUserId}]]*/ null;
     const isLoggedIn = /*[[${isLoggedIn}]]*/ false;
     const currentTaskOrder = /*[[${task.taskOrder}]]*/ 1;
 
@@ -1166,7 +1182,6 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     query: query,
-                    userId: currentUserId,
                     taskId: taskId
                 })
             });
@@ -1209,6 +1224,9 @@
                 // Build progress save message
                 if (!isLoggedIn) {
                     extraMessage = '<br><small class="text-muted"><i class="bi bi-info-circle"></i> Login to save your progress!</small>';
+                } else if (!result.submissionId) {
+                    // The server no longer recognises the login (e.g. the session expired)
+                    extraMessage = '<br><small class="text-danger"><i class="bi bi-exclamation-triangle"></i> Progress not saved: your session has expired. Copy your query, <a href="/login">log in again</a> and run it once more.</small>';
                 } else {
                     extraMessage = '<br><small class="text-success"><i class="bi bi-check-circle"></i> Progress saved!</small>';
                 }

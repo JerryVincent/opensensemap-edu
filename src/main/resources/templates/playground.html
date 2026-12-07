@@ -225,8 +225,26 @@
 
         .leaflet-popup-content-wrapper { border-radius: 10px !important; box-shadow: 0 4px 20px rgba(0,0,0,0.12) !important; padding: 0 !important; overflow: hidden; }
         .leaflet-popup-content { margin: 0 !important; }
+
+        /* Close button: white on a dark circle so it stands out on the green header */
+        .leaflet-container a.leaflet-popup-close-button {
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            font: bold 18px/24px Tahoma, Verdana, sans-serif;
+            color: #fff !important;
+            background: rgba(0,0,0,0.45);
+            border-radius: 50%;
+        }
+        .leaflet-container a.leaflet-popup-close-button:hover,
+        .leaflet-container a.leaflet-popup-close-button:focus {
+            background: rgba(0,0,0,0.7);
+        }
+
         .sensebox-popup { min-width: 220px; max-width: 280px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; }
-        .sensebox-popup-header { background: linear-gradient(135deg, #4eaf47 0%, #3a8f34 100%); color: white; padding: 10px 14px; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+        .sensebox-popup-header { background: linear-gradient(135deg, #4eaf47 0%, #3a8f34 100%); color: white; padding: 10px 40px 10px 14px; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+        .sensebox-popup-header svg { flex-shrink: 0; }
         .sensebox-popup-body { padding: 10px 14px; }
         .sensebox-popup-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.8rem; border-bottom: 1px solid #f0f0f0; }
         .sensebox-popup-row:last-child { border-bottom: none; }
@@ -837,7 +855,6 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     query: query,
-                    userId: null,
                     taskId: null  // No task - just playground
                 })
             });

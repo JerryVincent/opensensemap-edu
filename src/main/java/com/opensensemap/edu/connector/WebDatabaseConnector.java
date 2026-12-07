@@ -1,9 +1,13 @@
 package com.opensensemap.edu.connector;
 
 import lombok.Data;
+import org.postgresql.core.NativeQuery;
+import org.postgresql.core.Parser;
+import org.postgresql.core.SqlCommandType;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,8 +25,13 @@ import java.util.regex.Pattern;
  * - Query execution metrics
  * - JSON-compatible result format
  * - Better error handling
+ *
+ * Like the original, it remembers the result of its last query. Instances must
+ * therefore never be shared between requests: get a new one for each use
+ * (prototype scope), otherwise students could receive each other's results.
  */
 @Component
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class WebDatabaseConnector {
 
     /** Statements students must never run (matched as whole words). */
@@ -35,13 +44,13 @@ public class WebDatabaseConnector {
     /** A single-quoted SQL string literal, including escaped quotes ('it''s'). */
     private static final Pattern STRING_LITERAL = Pattern.compile("'(?:[^']|'')*'");
 
-    private final DataSource dataSource;
+    private final StudentQueryPool pool;
     private QueryResult currentQueryResult = null;
     private String message = null;
     private Long executionTimeMs = null;
 
-    public WebDatabaseConnector(DataSource dataSource) {
-        this.dataSource = dataSource;
+    public WebDatabaseConnector(StudentQueryPool pool) {
+        this.pool = pool;
     }
 
     /**
@@ -67,14 +76,11 @@ public class WebDatabaseConnector {
 
         long startTime = System.currentTimeMillis();
 
-        try (Connection conn = dataSource.getConnection();
+        try (Connection conn = pool.getConnection();
              Statement stmt = conn.createStatement()) {
 
             // Set query timeout (10 seconds)
             stmt.setQueryTimeout(10);
-
-            // Set read-only mode for safety
-            conn.setReadOnly(true);
 
             // Execute query
             boolean hasResults = stmt.execute(sqlStatement);
@@ -88,6 +94,8 @@ public class WebDatabaseConnector {
                         currentQueryResult.getRowCount(), executionTimeMs);
 
                 rs.close();
+                // Undo any session settings the query changed (e.g. via set_config)
+                conn.rollback();
             } else {
                 currentQueryResult = null;
                 message = "Query executed but returned no results";
@@ -99,7 +107,9 @@ public class WebDatabaseConnector {
             message = "✗ SQL Error: " + e.getMessage();
 
             // Provide helpful hints for common errors
-            if (e.getMessage().contains("does not exist")) {
+            if ("42501".equals(e.getSQLState())) { // insufficient_privilege
+                message += "\n💡 Hint: This data is protected. Use device, sensor, measurement or the provided views";
+            } else if (e.getMessage().contains("does not exist")) {
                 message += "\n💡 Hint: Check your table and column names";
             } else if (e.getMessage().contains("syntax error")) {
                 message += "\n💡 Hint: Check your SQL syntax";
@@ -184,6 +194,18 @@ public class WebDatabaseConnector {
                 return new SecurityValidation(false,
                         "Keyword '" + keyword + "' is not allowed in educational mode");
             }
+        }
+
+        // The text checks above can be fooled by comments and quotes, so also ask
+        // the JDBC driver's own parser: exactly one statement, and it is a SELECT.
+        try {
+            List<NativeQuery> statements = Parser.parseJdbcSql(query, true, false, true, false, false);
+            if (statements.size() != 1
+                    || statements.get(0).command.getType() != SqlCommandType.SELECT) {
+                return new SecurityValidation(false, "Use exactly one SELECT statement");
+            }
+        } catch (SQLException e) {
+            return new SecurityValidation(false, "The query could not be parsed");
         }
 
         // Prevent multiple statements (SQL injection protection)

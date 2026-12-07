@@ -71,6 +71,8 @@
         .difficulty-1 { background-color: #2ecc71; color: white; }
         .difficulty-2 { background-color: #3498db; color: white; }
         .difficulty-3 { background-color: #f39c12; color: white; }
+        .difficulty-4 { background-color: #e67e22; color: white; }
+        .difficulty-5 { background-color: #e74c3c; color: white; }
     </style>
 </head>
 <body>
@@ -192,7 +194,7 @@
                                     <i class="bi bi-list-task"></i>
                                     <span th:text="${scenario.totalTasks}">0</span> Tasks
                                 </span>
-                            <span class="badge bg-info">
+                            <span class="badge bg-info" th:if="${scenario.estimatedTimeMinutes != null}">
                                     <i class="bi bi-clock"></i>
                                     <span th:text="${scenario.estimatedTimeMinutes}">0</span> min
                                 </span>

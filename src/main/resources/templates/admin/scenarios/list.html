@@ -107,7 +107,7 @@
                                               th:classappend="'difficulty-' + ${scenario.difficultyLevel}"
                                               th:text="${scenario.difficultyLabel}">Beginner</span>
                                     </td>
-                                    <td th:text="${scenario.estimatedTimeMinutes} + ' min'">30 min</td>
+                                    <td th:text="${scenario.estimatedTimeMinutes != null ? scenario.estimatedTimeMinutes + ' min' : '-'}">30 min</td>
                                     <td>
                                         <span th:if="${scenario.isPublished}" class="badge bg-success">
                                             <i class="bi bi-check-circle"></i> Published
