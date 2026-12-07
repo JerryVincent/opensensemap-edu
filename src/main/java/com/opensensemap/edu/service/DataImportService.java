@@ -64,7 +64,7 @@ public class DataImportService implements CommandLineRunner {
     };
 
     // Max devices per region (keep total manageable for free tier)
-    private static final int MAX_DEVICES_PER_REGION = 100;
+    private static final int MAX_DEVICES_PER_REGION = 50;
     // Max measurements per sensor (limit for free tier performance)
     private static final int MAX_MEASUREMENTS_PER_SENSOR = 100;
     // Total measurement cap
@@ -118,9 +118,14 @@ public class DataImportService implements CommandLineRunner {
                             totalSensors += counts[0];
                             totalMeasurements += counts[1];
                             regionDevices++;
+                            if (regionDevices % 10 == 0) {
+                                logger.info("  Imported {} devices so far in this region", regionDevices);
+                            }
                         } catch (Exception e) {
-                            logger.warn("  Skipping box {}: {}",
-                                    box.path("_id").asText(), e.getMessage());
+                            logger.warn("  Skipping box {} ({}): {}",
+                                    box.path("_id").asText(),
+                                    box.path("name").asText("?"),
+                                    e.getMessage(), e);
                         }
                     }
                 } catch (Exception e) {
@@ -156,19 +161,25 @@ public class DataImportService implements CommandLineRunner {
      * Fetch boxes from openSenseMap API within a bounding box
      */
     private List<JsonNode> fetchBoxes(double[] bbox) throws Exception {
-        // API: /boxes?bbox=lon_min,lat_min,lon_max,lat_max&format=json&full=true
+        // API: /boxes?bbox=lon_min,lat_min,lon_max,lat_max&format=json
+        // Note: omit full=true to keep response size manageable (sensors are included by default)
         String url = String.format(
-                "%s/boxes?bbox=%.4f,%.4f,%.4f,%.4f&format=json&full=true",
+                "%s/boxes?bbox=%.4f,%.4f,%.4f,%.4f&format=json",
                 apiBaseUrl, bbox[2], bbox[0], bbox[3], bbox[1]);
+
+        logger.info("  Requesting: {}", url);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
-                .timeout(Duration.ofSeconds(30))
+                .timeout(Duration.ofSeconds(60))
                 .GET()
                 .build();
 
         HttpResponse<String> response = httpClient.send(request,
                 HttpResponse.BodyHandlers.ofString());
+
+        logger.info("  API response: status={}, body length={} chars",
+                response.statusCode(), response.body().length());
 
         if (response.statusCode() != 200) {
             throw new RuntimeException("API returned " + response.statusCode());
