@@ -88,9 +88,7 @@ One PostgreSQL database holds both the sensor data and the application data.
 ### Prerequisites
 - JDK 21 (used by CI and Docker)
 - PostgreSQL 17 with PostGIS
-- An existing `opensensemap_edu` database with the tables, sensor data and first three scenarios
-
-> **Note:** This repository does not include the base schema or data, and the app does not create tables locally. Restore them from a database backup first.
+- A PostgreSQL database (local or hosted, e.g. Supabase)
 
 ### Run locally
 
@@ -100,19 +98,25 @@ One PostgreSQL database holds both the sensor data and the application data.
    cd opensensemap-edu
    ```
 
-2. **Set your database connection** in `src/main/resources/application.properties`
+2. **Create the database tables**
+   ```bash
+   psql -h localhost -U your_username -d opensensemap_edu -f sql/schema.sql
+   ```
+   This creates all tables (`device`, `sensor`, `measurement`, `edu_user`, `scenario`, `task`, etc.), indexes and views. Safe to run on a fresh database.
+
+3. **Set your database connection** in `src/main/resources/application.properties`
    ```properties
    spring.datasource.url=jdbc:postgresql://localhost:5432/opensensemap_edu
    spring.datasource.username=your_username
    spring.datasource.password=your_password
    ```
 
-3. **Add the latest scenarios and fixes** (safe to run more than once)
+4. **Add the latest scenarios and fixes** (safe to run more than once)
    ```bash
    psql -h localhost -U your_username -d opensensemap_edu -f sql/update_remote.sql
    ```
 
-4. **Create the restricted login for student queries**
+5. **Create the restricted login for student queries**
    ```bash
    export EDU_QUERY_PASSWORD='a-long-random-password'
    psql -h localhost -U your_username -d opensensemap_edu -f sql/secure_student_queries.sql
@@ -122,12 +126,14 @@ One PostgreSQL database holds both the sensor data and the application data.
    edu.query.datasource.password=a-long-random-password
    ```
 
-5. **Start the app** (on Windows, use `mvnw.cmd`)
+6. **Start the app** (on Windows, use `mvnw.cmd`)
    ```bash
    ./mvnw spring-boot:run
    ```
 
-6. Open <http://localhost:8080>
+7. Open <http://localhost:8080>
+
+> **Sensor data:** On first startup, if the `device` table is empty, the `DataImportService` automatically fetches live senseBox data (devices, sensors and measurements) from the [openSenseMap API](https://api.opensensemap.org). This runs in a background thread and takes a few minutes to complete. No manual data import is needed.
 
 ### Default accounts
 
@@ -142,6 +148,7 @@ Created automatically on startup. **Change these passwords before deploying publ
 
 | Script | Purpose |
 |---|---|
+| `sql/schema.sql` | Creates all tables, indexes and views from scratch |
 | `sql/secure_student_queries.sql` | Creates the restricted login for student queries; run again after rebuilding tables |
 | `sql/update_remote.sql` | All scenario content (both scripts below) in one file, for local or deployed databases |
 | `sql/additional_scenarios.sql` | Adds scenarios 4–7 |
@@ -176,12 +183,13 @@ GitHub Actions builds every push and pull request to `main`. Tests are currently
 
 ## Data Synchronization
 
-A separate script refreshes the openSenseMap data daily:
-- **Device and sensor data:** full refresh, including owner accounts (`user`, `profile`)
-- **Measurements:** the last 24 hours (about 2.6 million rows)
-- **Locations:** the latest position of each device
+The `DataImportService` automatically populates the database with live openSenseMap data:
 
-The script is not part of this repository because it contains credentials.
+- **When it runs:** on application startup, if the `device` table is empty. It runs in a background thread so it does not block the web server.
+- **What it fetches:** devices (senseBoxes) from several regions via the [openSenseMap API](https://api.opensensemap.org), their sensors and recent measurements.
+- **How much:** up to 50 devices per region, covering areas around Münster, Berlin, Munich, Hamburg and other German cities.
+
+To re-import, delete the contents of the `device`, `sensor` and `measurement` tables and restart the app.
 
 ---
 
