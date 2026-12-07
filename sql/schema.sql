@@ -191,10 +191,9 @@ JOIN sensor s ON m.sensor_id = s.id
 JOIN device d ON s.device_id = d.id
 WHERE m.time > NOW() - INTERVAL '24 hours';
 
--- Set security_invoker on all views so they respect RLS of the calling role
-ALTER VIEW view_devices SET (security_invoker = on);
-ALTER VIEW view_sensors SET (security_invoker = on);
-ALTER VIEW view_recent_measurements SET (security_invoker = on);
+-- Views are intentionally security-definer (the default). They run as their
+-- owner so that edu_query can read them without needing direct SELECT on the
+-- base tables (device has sensitive columns like user_id and apiKey).
 
 -- =====================
 -- 9. ROW LEVEL SECURITY
