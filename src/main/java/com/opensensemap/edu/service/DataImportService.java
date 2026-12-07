@@ -198,7 +198,7 @@ public class DataImportService implements CommandLineRunner {
         String description = box.path("description").asText(null);
         String image = box.path("image").asText(null);
         String website = box.path("weblink").asText(null);
-        String exposure = box.path("exposure").asText("UNKNOWN").toUpperCase();
+        String exposure = box.path("exposure").asText("unknown").toLowerCase();
         String model = box.path("model").asText(null);
 
         // Map model string to database value
@@ -224,7 +224,7 @@ public class DataImportService implements CommandLineRunner {
                 INSERT INTO device (id, name, image, website, description, tags,
                     exposure, status, model, "public", created_at, updated_at,
                     latitude, longitude, user_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?::text, 'ACTIVE'::text, ?, true, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?::text, 'active'::text, ?, true, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO NOTHING
                 """;
 

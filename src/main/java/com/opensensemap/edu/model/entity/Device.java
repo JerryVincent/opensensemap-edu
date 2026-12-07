@@ -60,11 +60,9 @@ public class Device {
     @Column(name = "\"apiKey\"")
     private String apiKey;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "exposure")
     private Exposure exposure;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private Status status = Status.INACTIVE;
 
