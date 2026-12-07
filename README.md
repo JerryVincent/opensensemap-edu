@@ -98,40 +98,48 @@ One PostgreSQL database holds both the sensor data and the application data.
    cd opensensemap-edu
    ```
 
-2. **Create the database tables**
+2. **Create the `edu_query` role** (must exist before `schema.sql`, which references it in RLS policies)
+   ```sql
+   CREATE ROLE edu_query LOGIN PASSWORD 'a-long-random-password';
+   ```
+
+3. **Create the database tables**
    ```bash
    psql -h localhost -U your_username -d opensensemap_edu -f sql/schema.sql
    ```
-   This creates all tables (`device`, `sensor`, `measurement`, `edu_user`, `scenario`, `task`, etc.), indexes and views. Safe to run on a fresh database.
+   This creates all tables, indexes, views, enables Row Level Security on all tables, and creates RLS policies for `edu_query`. Safe to run on a fresh database. Requires PostgreSQL 14+.
 
-3. **Set your database connection** in `src/main/resources/application.properties`
+4. **Set your database connection** in `src/main/resources/application.properties`
    ```properties
    spring.datasource.url=jdbc:postgresql://localhost:5432/opensensemap_edu
    spring.datasource.username=your_username
    spring.datasource.password=your_password
    ```
 
-4. **Add the latest scenarios and fixes** (safe to run more than once)
+5. **Configure the restricted student query role**
+   ```bash
+   export EDU_QUERY_PASSWORD='a-long-random-password'   # same password from step 2
+   psql -h localhost -U your_username -d opensensemap_edu -f sql/secure_student_queries.sql
+   ```
+   > **Note:** This script uses psql-specific commands (`\set`, `\getenv`, `\gexec`) and must be run with `psql`, not pgAdmin or other GUI tools. On Windows, use `set` instead of `export`.
+
+   Save the same password as an environment variable for the app:
+   ```bash
+   export EDU_QUERY_PASSWORD='a-long-random-password'
+   ```
+   Or on Windows: `set EDU_QUERY_PASSWORD=a-long-random-password`
+
+6. **Add the latest scenarios and fixes** (safe to run more than once)
    ```bash
    psql -h localhost -U your_username -d opensensemap_edu -f sql/update_remote.sql
    ```
 
-5. **Create the restricted login for student queries**
-   ```bash
-   export EDU_QUERY_PASSWORD='a-long-random-password'
-   psql -h localhost -U your_username -d opensensemap_edu -f sql/secure_student_queries.sql
-   ```
-   Save the same password in `application-local.properties` in the project root (ignored by Git):
-   ```properties
-   edu.query.datasource.password=a-long-random-password
-   ```
-
-6. **Start the app** (on Windows, use `mvnw.cmd`)
+7. **Start the app** (on Windows, use `mvnw.cmd`)
    ```bash
    ./mvnw spring-boot:run
    ```
 
-7. Open <http://localhost:8080>
+8. Open <http://localhost:8080>
 
 > **Sensor data:** On first startup, if the `device` table is empty, the `DataImportService` automatically fetches live senseBox data (devices, sensors and measurements) from the [openSenseMap API](https://api.opensensemap.org). This runs in a background thread and takes a few minutes to complete. No manual data import is needed.
 
@@ -146,10 +154,12 @@ Created automatically on startup. **Change these passwords before deploying publ
 
 ### SQL scripts
 
+**Important:** Run scripts in this order: create `edu_query` role → `schema.sql` → `secure_student_queries.sql` → `update_remote.sql`
+
 | Script | Purpose |
 |---|---|
-| `sql/schema.sql` | Creates all tables, indexes and views from scratch |
-| `sql/secure_student_queries.sql` | Creates the restricted login for student queries; run again after rebuilding tables |
+| `sql/schema.sql` | Creates all tables, indexes, views, RLS and policies. Requires the `edu_query` role to exist first |
+| `sql/secure_student_queries.sql` | Configures the `edu_query` role, creates `student_data` schema with filtered views. Requires `psql` (not pgAdmin) |
 | `sql/update_remote.sql` | All scenario content (both scripts below) in one file, for local or deployed databases |
 | `sql/additional_scenarios.sql` | Adds scenarios 4–7 |
 | `sql/fix_existing_tasks.sql` | Corrects tasks and fills in missing times for scenarios 1–3 |
@@ -166,10 +176,14 @@ The `Dockerfile` builds and runs the app. Set these environment variables:
 | `SPRING_DATASOURCE_URL` | JDBC URL, e.g. `jdbc:postgresql://host:5432/dbname` |
 | `SPRING_DATASOURCE_USERNAME` | Database user |
 | `SPRING_DATASOURCE_PASSWORD` | Database password |
+| `EDU_QUERY_USERNAME` | Username for `edu_query` pool. Plain `edu_query` for direct connections; for Supabase pooler use `edu_query.<project-ref>` |
 | `EDU_QUERY_PASSWORD` | Password of the `edu_query` database user (required) |
 | `PORT` | Optional; defaults to `10000` |
 
-Before the first deployment, create that user by running `sql/secure_student_queries.sql` on the deployed database.
+Before the first deployment:
+1. Create the `edu_query` role on the database
+2. Run `sql/schema.sql` to create tables, views and RLS policies
+3. Run `sql/secure_student_queries.sql` to configure the role and filtered views
 
 To update the content of a deployed database:
 
