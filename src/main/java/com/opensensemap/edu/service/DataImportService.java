@@ -5,8 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.core.annotation.Order;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import javax.sql.DataSource;
@@ -36,8 +37,7 @@ import java.util.*;
  * the educational scenarios.
  */
 @Service
-@Order(2) // Run after DataInitializer (users)
-public class DataImportService implements CommandLineRunner {
+public class DataImportService {
 
     private static final Logger logger = LoggerFactory.getLogger(DataImportService.class);
 
@@ -79,8 +79,18 @@ public class DataImportService implements CommandLineRunner {
                 .build();
     }
 
-    @Override
-    public void run(String... args) {
+    /**
+     * Runs in a background thread after the web server is ready,
+     * so the HTTP port is open and Render's health check passes.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void onApplicationReady() {
+        Thread importThread = new Thread(this::runImport, "data-import");
+        importThread.setDaemon(true);
+        importThread.start();
+    }
+
+    private void runImport() {
         try {
             if (!isDeviceTableEmpty()) {
                 logger.info("Device table already has data - skipping import");
