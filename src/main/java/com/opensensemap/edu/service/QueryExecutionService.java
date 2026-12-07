@@ -10,6 +10,7 @@ import com.opensensemap.edu.repository.TaskRepository;
 import com.opensensemap.edu.repository.EduUserRepository;
 import com.opensensemap.edu.repository.UserProgressRepository;
 import lombok.Data;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +33,8 @@ import java.util.stream.Collectors;
 @Service
 public class QueryExecutionService {
 
-    private final WebDatabaseConnector connector;
+    /** Supplies a new connector per query; connectors must not be shared between requests. */
+    private final ObjectProvider<WebDatabaseConnector> connectors;
     private final QuerySubmissionRepository submissionRepository;
     private final TaskRepository taskRepository;
     private final EduUserRepository userRepository;
@@ -76,12 +78,12 @@ public class QueryExecutionService {
     );
 
     public QueryExecutionService(
-            WebDatabaseConnector connector,
+            ObjectProvider<WebDatabaseConnector> connectors,
             QuerySubmissionRepository submissionRepository,
             TaskRepository taskRepository,
             EduUserRepository userRepository,
             UserProgressRepository progressRepository) {
-        this.connector = connector;
+        this.connectors = connectors;
         this.submissionRepository = submissionRepository;
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
@@ -118,6 +120,7 @@ public class QueryExecutionService {
         }
 
         // Execute student's query
+        WebDatabaseConnector connector = connectors.getObject();
         connector.executeStatement(queryText);
 
         // Get basic execution info
@@ -342,6 +345,7 @@ public class QueryExecutionService {
 
         // Execute validation query to get expected results
         try {
+            WebDatabaseConnector connector = connectors.getObject();
             connector.executeStatement(validationSql);
             WebDatabaseConnector.QueryResult expectedResult = connector.getCurrentQueryResult();
 

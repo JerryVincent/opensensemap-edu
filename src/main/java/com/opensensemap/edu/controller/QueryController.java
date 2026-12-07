@@ -1,8 +1,11 @@
 package com.opensensemap.edu.controller;
 
+import com.opensensemap.edu.model.entity.EduUser;
+import com.opensensemap.edu.repository.EduUserRepository;
 import com.opensensemap.edu.service.QueryExecutionService;
 import lombok.Data;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -18,19 +21,22 @@ import org.springframework.web.bind.annotation.*;
 public class QueryController {
 
     private final QueryExecutionService queryExecutionService;
+    private final EduUserRepository userRepository;
 
-    public QueryController(QueryExecutionService queryExecutionService) {
+    public QueryController(QueryExecutionService queryExecutionService, EduUserRepository userRepository) {
         this.queryExecutionService = queryExecutionService;
+        this.userRepository = userRepository;
     }
 
     /**
      * Execute a SQL query
      *
-     * @param request Query request containing SQL and user/task info
+     * @param request Query request containing SQL and task info
+     * @param authentication Logged-in user, or null for anonymous visitors
      * @return Query execution result with data and feedback
      */
     @PostMapping("/execute")
-    public ResponseEntity<?> executeQuery(@RequestBody QueryRequest request) {
+    public ResponseEntity<?> executeQuery(@RequestBody QueryRequest request, Authentication authentication) {
 
         // Validate request
         if (request.getQuery() == null || request.getQuery().trim().isEmpty()) {
@@ -40,11 +46,15 @@ public class QueryController {
         }
 
         try {
-            // Execute query - userId can be null for anonymous users
-            // Progress will only be saved if userId is not null
+            // Progress is only saved for logged-in users. The user always comes from
+            // the login session, never from the request, so it cannot be faked.
+            Long userId = authentication == null ? null
+                    : userRepository.findByUsername(authentication.getName())
+                            .map(EduUser::getId).orElse(null);
+
             QueryExecutionService.QueryExecutionResult result =
                     queryExecutionService.executeQuery(
-                            request.getUserId(), // Can be null
+                            userId,
                             request.getTaskId(),
                             request.getQuery()
                     );
@@ -90,7 +100,6 @@ public class QueryController {
     @Data
     public static class QueryRequest {
         private String query;
-        private Long userId;  // Can be null for anonymous users
         private Long taskId;
     }
 
