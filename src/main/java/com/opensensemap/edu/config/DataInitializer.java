@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 /**
  * Data Initializer
@@ -17,6 +18,7 @@ public class DataInitializer {
     private static final Logger logger = LoggerFactory.getLogger(DataInitializer.class);
 
     @Bean
+    @Order(1) // Run before DataImportService (order 2)
     public CommandLineRunner initializeData(UserService userService) {
         return args -> {
             logger.info("Checking for default users...");
