@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import javax.sql.DataSource;
@@ -27,14 +27,20 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * DataImportService - Fetches device, sensor and measurement data from the
- * openSenseMap API and populates the database on first startup.
+ * openSenseMap API and populates the database.
  *
- * Only runs when the device table is empty (i.e. fresh database).
- * Fetches boxes from several German cities to provide realistic data for
- * the educational scenarios.
+ * <ul>
+ *   <li><b>Initial import:</b> runs on startup if the device table is empty.</li>
+ *   <li><b>Scheduled refresh:</b> runs daily (configurable) to delete old
+ *       measurements and fetch fresh ones. Devices and sensors are upserted.</li>
+ * </ul>
+ *
+ * The schedule can be configured via the {@code opensensemap.import.cron}
+ * property (default: every day at 03:00 UTC).
  */
 @Service
 public class DataImportService {
@@ -44,8 +50,14 @@ public class DataImportService {
     @Value("${opensensemap.api.url:https://api.opensensemap.org}")
     private String apiBaseUrl;
 
+    @Value("${opensensemap.import.enabled:true}")
+    private boolean importEnabled;
+
     private final DataSource dataSource;
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    /** Guard against overlapping runs (startup + scheduled firing at the same time). */
+    private final AtomicBoolean running = new AtomicBoolean(false);
 
     // Bounding boxes for German cities (lat_min, lat_max, lon_min, lon_max)
     private static final double[][] BOUNDING_BOXES = {
@@ -65,7 +77,7 @@ public class DataImportService {
 
     // Max devices per region (keep total manageable for free tier)
     private static final int MAX_DEVICES_PER_REGION = 50;
-    // Max measurements per sensor (limit for free tier performance)
+    // Max measurements per sensor
     private static final int MAX_MEASUREMENTS_PER_SENSOR = 100;
     // Total measurement cap
     private static final int MAX_TOTAL_MEASUREMENTS = 200_000;
@@ -79,26 +91,71 @@ public class DataImportService {
                 .build();
     }
 
+    // ── Startup ──────────────────────────────────────────────────────────
+
     /**
      * Runs in a background thread after the web server is ready,
      * so the HTTP port is open and Render's health check passes.
+     * Only imports if the device table is empty (fresh database).
      */
     @EventListener(ApplicationReadyEvent.class)
     public void onApplicationReady() {
-        Thread importThread = new Thread(this::runImport, "data-import");
+        if (!importEnabled) {
+            logger.info("Data import is disabled (opensensemap.import.enabled=false)");
+            return;
+        }
+        Thread importThread = new Thread(() -> {
+            try {
+                if (isDeviceTableEmpty()) {
+                    logger.info("Device table is empty - running initial import");
+                    doImport(true);
+                } else {
+                    logger.info("Device table already has data - skipping initial import");
+                }
+            } catch (Exception e) {
+                logger.error("Startup import check failed: {}", e.getMessage(), e);
+            }
+        }, "data-import");
         importThread.setDaemon(true);
         importThread.start();
     }
 
-    private void runImport() {
-        try {
-            if (!isDeviceTableEmpty()) {
-                logger.info("Device table already has data - skipping import");
-                return;
-            }
+    // ── Scheduled refresh ────────────────────────────────────────────────
 
-            logger.info("=== Starting openSenseMap data import ===");
+    /**
+     * Scheduled data refresh. Deletes old measurements and fetches fresh
+     * ones. Devices and sensors are upserted (inserted or updated).
+     *
+     * Default schedule: every day at 03:00 UTC.
+     * Override with {@code opensensemap.import.cron} property.
+     */
+    @Scheduled(cron = "${opensensemap.import.cron:0 0 3 * * *}")
+    public void scheduledRefresh() {
+        if (!importEnabled) return;
+        logger.info("=== Scheduled data refresh triggered ===");
+        doImport(false);
+    }
+
+    // ── Core import logic ────────────────────────────────────────────────
+
+    /**
+     * @param initialImport true for first-time import (no data exists yet),
+     *                      false for a refresh (delete old measurements first).
+     */
+    private void doImport(boolean initialImport) {
+        if (!running.compareAndSet(false, true)) {
+            logger.info("Import already in progress - skipping");
+            return;
+        }
+
+        try {
+            logger.info("=== Starting openSenseMap data {} ===",
+                    initialImport ? "import" : "refresh");
             long startTime = System.currentTimeMillis();
+
+            if (!initialImport) {
+                deleteOldMeasurements();
+            }
 
             int totalDevices = 0;
             int totalSensors = 0;
@@ -117,25 +174,26 @@ public class DataImportService {
                     for (JsonNode box : boxes) {
                         if (regionDevices >= MAX_DEVICES_PER_REGION) break;
                         if (totalMeasurements >= MAX_TOTAL_MEASUREMENTS) {
-                            logger.info("  Reached measurement cap ({}) - stopping import",
+                            logger.info("  Reached measurement cap ({}) - stopping",
                                     MAX_TOTAL_MEASUREMENTS);
                             break;
                         }
 
                         try {
-                            int[] counts = importBox(box);
+                            int[] counts = importBox(box, !initialImport);
                             totalDevices++;
                             totalSensors += counts[0];
                             totalMeasurements += counts[1];
                             regionDevices++;
                             if (regionDevices % 10 == 0) {
-                                logger.info("  Imported {} devices so far in this region", regionDevices);
+                                logger.info("  Imported {} devices so far in this region",
+                                        regionDevices);
                             }
                         } catch (Exception e) {
                             logger.warn("  Skipping box {} ({}): {}",
                                     box.path("_id").asText(),
                                     box.path("name").asText("?"),
-                                    e.getMessage(), e);
+                                    e.getMessage());
                         }
                     }
                 } catch (Exception e) {
@@ -146,14 +204,35 @@ public class DataImportService {
             }
 
             long elapsed = (System.currentTimeMillis() - startTime) / 1000;
-            logger.info("=== Import complete: {} devices, {} sensors, {} measurements in {}s ===",
+            logger.info("=== {} complete: {} devices, {} sensors, {} measurements in {}s ===",
+                    initialImport ? "Import" : "Refresh",
                     totalDevices, totalSensors, totalMeasurements, elapsed);
 
         } catch (Exception e) {
             logger.error("Data import failed: {}", e.getMessage(), e);
-            // Don't rethrow - app should still start even if import fails
+        } finally {
+            running.set(false);
         }
     }
+
+    // ── Cleanup ──────────────────────────────────────────────────────────
+
+    /**
+     * Deletes all measurements so the refresh starts clean.
+     * Devices and sensors are kept and upserted during import.
+     */
+    private void deleteOldMeasurements() {
+        logger.info("Deleting old measurements...");
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+            int deleted = stmt.executeUpdate("DELETE FROM measurement");
+            logger.info("Deleted {} measurements", deleted);
+        } catch (SQLException e) {
+            logger.error("Failed to delete measurements: {}", e.getMessage(), e);
+        }
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────
 
     private boolean isDeviceTableEmpty() {
         try (Connection conn = dataSource.getConnection();
@@ -168,11 +247,9 @@ public class DataImportService {
     }
 
     /**
-     * Fetch boxes from openSenseMap API within a bounding box
+     * Fetch boxes from openSenseMap API within a bounding box.
      */
     private List<JsonNode> fetchBoxes(double[] bbox) throws Exception {
-        // API: /boxes?bbox=lon_min,lat_min,lon_max,lat_max&format=json
-        // Note: omit full=true to keep response size manageable (sensors are included by default)
         String url = String.format(Locale.US,
                 "%s/boxes?bbox=%.4f,%.4f,%.4f,%.4f&format=json",
                 apiBaseUrl, bbox[2], bbox[0], bbox[3], bbox[1]);
@@ -204,9 +281,11 @@ public class DataImportService {
     }
 
     /**
-     * Import a single box (device + sensors + measurements)
+     * Import a single box (device + sensors + measurements).
+     *
+     * @param upsert true to update existing devices/sensors on conflict
      */
-    private int[] importBox(JsonNode box) throws Exception {
+    private int[] importBox(JsonNode box, boolean upsert) throws Exception {
         String boxId = box.path("_id").asText();
         String name = box.path("name").asText("Unknown");
 
@@ -221,8 +300,6 @@ public class DataImportService {
         String website = box.path("weblink").asText(null);
         String exposure = box.path("exposure").asText("unknown").toLowerCase();
         String model = box.path("model").asText(null);
-
-        // Map model string to database value
         String modelValue = mapModel(model);
 
         // Parse dates
@@ -234,20 +311,36 @@ public class DataImportService {
         // Tags — the API field is "grouptag"
         List<String> tags = new ArrayList<>();
         box.path("grouptag").forEach(t -> tags.add(t.asText()));
-        // Also check "tag" field which some boxes use
         if (tags.isEmpty()) {
             box.path("tag").forEach(t -> tags.add(t.asText()));
         }
 
-        // Insert device
+        // Insert (or upsert) device
         try (Connection conn = dataSource.getConnection()) {
-            String insertDevice = """
-                INSERT INTO device (id, name, image, website, description, tags,
-                    exposure, status, model, "public", created_at, updated_at,
-                    latitude, longitude, user_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?::text, 'active'::text, ?, true, ?, ?, ?, ?, ?)
-                ON CONFLICT (id) DO NOTHING
-                """;
+            String insertDevice = upsert
+                ? """
+                    INSERT INTO device (id, name, image, website, description, tags,
+                        exposure, status, model, "public", created_at, updated_at,
+                        latitude, longitude, user_id)
+                    VALUES (?, ?, ?, ?, ?, ?, ?::text, 'active'::text, ?, true, ?, ?, ?, ?, ?)
+                    ON CONFLICT (id) DO UPDATE SET
+                        name = EXCLUDED.name,
+                        image = EXCLUDED.image,
+                        description = EXCLUDED.description,
+                        tags = EXCLUDED.tags,
+                        exposure = EXCLUDED.exposure,
+                        model = EXCLUDED.model,
+                        updated_at = EXCLUDED.updated_at,
+                        latitude = EXCLUDED.latitude,
+                        longitude = EXCLUDED.longitude
+                    """
+                : """
+                    INSERT INTO device (id, name, image, website, description, tags,
+                        exposure, status, model, "public", created_at, updated_at,
+                        latitude, longitude, user_id)
+                    VALUES (?, ?, ?, ?, ?, ?, ?::text, 'active'::text, ?, true, ?, ?, ?, ?, ?)
+                    ON CONFLICT (id) DO NOTHING
+                    """;
 
             try (PreparedStatement ps = conn.prepareStatement(insertDevice)) {
                 ps.setString(1, boxId);
@@ -263,7 +356,6 @@ public class DataImportService {
                 ps.setDouble(11, latitude);
                 ps.setDouble(12, longitude);
                 ps.setString(13, "opensensemap-import");
-
                 ps.executeUpdate();
             }
 
@@ -280,17 +372,30 @@ public class DataImportService {
                     String sensorType = sensor.path("sensorType").asText(null);
                     String icon = sensor.path("icon").asText(null);
 
-                    // lastMeasurement as JSONB
                     JsonNode lastMeasurement = sensor.path("lastMeasurement");
-                    String lastMeasurementJson = lastMeasurement.isMissingNode() || lastMeasurement.isNull()
+                    String lastMeasurementJson = lastMeasurement.isMissingNode()
+                            || lastMeasurement.isNull()
                             ? null : objectMapper.writeValueAsString(lastMeasurement);
 
-                    String insertSensor = """
-                        INSERT INTO sensor (id, title, unit, sensor_type, icon, status,
-                            created_at, updated_at, device_id, "lastMeasurement")
-                        VALUES (?, ?, ?, ?, ?, 'active'::text, ?, ?, ?, ?::jsonb)
-                        ON CONFLICT (id) DO NOTHING
-                        """;
+                    String insertSensor = upsert
+                        ? """
+                            INSERT INTO sensor (id, title, unit, sensor_type, icon, status,
+                                created_at, updated_at, device_id, "lastMeasurement")
+                            VALUES (?, ?, ?, ?, ?, 'active'::text, ?, ?, ?, ?::jsonb)
+                            ON CONFLICT (id) DO UPDATE SET
+                                title = EXCLUDED.title,
+                                unit = EXCLUDED.unit,
+                                sensor_type = EXCLUDED.sensor_type,
+                                icon = EXCLUDED.icon,
+                                updated_at = EXCLUDED.updated_at,
+                                "lastMeasurement" = EXCLUDED."lastMeasurement"
+                            """
+                        : """
+                            INSERT INTO sensor (id, title, unit, sensor_type, icon, status,
+                                created_at, updated_at, device_id, "lastMeasurement")
+                            VALUES (?, ?, ?, ?, ?, 'active'::text, ?, ?, ?, ?::jsonb)
+                            ON CONFLICT (id) DO NOTHING
+                            """;
 
                     try (PreparedStatement ps = conn.prepareStatement(insertSensor)) {
                         ps.setString(1, sensorId);
@@ -311,7 +416,8 @@ public class DataImportService {
                         int mCount = importMeasurements(conn, boxId, sensorId);
                         measurementCount += mCount;
                     } catch (Exception e) {
-                        logger.warn("    No measurements for sensor {}: {}", sensorId, e.getMessage());
+                        logger.warn("    No measurements for sensor {}: {}",
+                                sensorId, e.getMessage());
                     }
                 }
             }
@@ -321,10 +427,10 @@ public class DataImportService {
     }
 
     /**
-     * Fetch and import measurements for a sensor
+     * Fetch and import measurements for a sensor (last 7 days).
      */
-    private int importMeasurements(Connection conn, String boxId, String sensorId) throws Exception {
-        // API: /boxes/:boxId/data/:sensorId?from-date=...&to-date=...
+    private int importMeasurements(Connection conn, String boxId,
+                                   String sensorId) throws Exception {
         String url = String.format("%s/boxes/%s/data/%s?from-date=%s&to-date=%s",
                 apiBaseUrl,
                 boxId,
@@ -365,7 +471,6 @@ public class DataImportService {
                 if (timeStr == null) continue;
                 double value = m.path("value").asDouble(Double.NaN);
                 if (Double.isNaN(value)) {
-                    // Try parsing as string
                     String valStr = m.path("value").asText(null);
                     if (valStr != null) {
                         try { value = Double.parseDouble(valStr); }
@@ -395,7 +500,6 @@ public class DataImportService {
 
     private String mapModel(String model) {
         if (model == null) return "custom";
-        // Store the model string as-is from the API - the ModelConverter handles mapping
         return model;
     }
 
