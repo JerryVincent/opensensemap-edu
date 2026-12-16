@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" 
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,9 +32,10 @@
                         <i class="bi bi-person-circle"></i> <span sec:authentication="name">Admin</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Logout</button></form></li>
+                        <li><form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button></form></li>
                     </ul>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>
@@ -45,11 +46,11 @@
         <!-- Sidebar -->
         <div class="col-md-3 col-lg-2 sidebar py-3">
             <nav class="nav flex-column">
-                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
-                <a class="nav-link" href="/admin/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a>
-                <a class="nav-link active" href="/admin/users"><i class="bi bi-people"></i> Users</a>
+                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a>
+                <a class="nav-link" href="/admin/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
+                <a class="nav-link active" href="/admin/users"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a>
                 <hr>
-                <a class="nav-link" href="/"><i class="bi bi-arrow-left"></i> Back to Site</a>
+                <a class="nav-link" href="/"><i class="bi bi-arrow-left"></i> <span th:text="#{nav.backToSite}">Back to Site</span></a>
             </nav>
         </div>
 
@@ -66,9 +67,9 @@
             </div>
 
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2><i class="bi bi-people"></i> Manage Users</h2>
+                <h2><i class="bi bi-people"></i> <span th:text="#{admin.manageUsers}">Manage Users</span></h2>
                 <a href="/admin/users/new" class="btn btn-primary">
-                    <i class="bi bi-person-plus"></i> Add User
+                    <i class="bi bi-person-plus"></i> <span th:text="#{admin.addUser}">Add User</span>
                 </a>
             </div>
 
@@ -79,13 +80,13 @@
                         <table class="table table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>User</th>
-                                    <th>Email</th>
-                                    <th>Role</th>
-                                    <th>Status</th>
-                                    <th>Last Login</th>
-                                    <th>Created</th>
-                                    <th class="text-end">Actions</th>
+                                    <th th:text="#{admin.col.user}">User</th>
+                                    <th th:text="#{register.email}">Email</th>
+                                    <th th:text="#{admin.col.role}">Role</th>
+                                    <th th:text="#{admin.col.status}">Status</th>
+                                    <th th:text="#{admin.col.lastLogin}">Last Login</th>
+                                    <th th:text="#{admin.col.created}">Created</th>
+                                    <th class="text-end" th:text="#{admin.col.actions}">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -104,39 +105,39 @@
                                     <td>
                                         <span class="badge" 
                                               th:classappend="${user.role.name() == 'ADMIN'} ? 'bg-danger' : (${user.role.name() == 'TEACHER'} ? 'bg-primary' : 'bg-success')"
-                                              th:text="${user.role}">STUDENT</span>
+                                              th:text="#{|role.${user.role}|}">STUDENT</span>
                                     </td>
                                     <td>
                                         <span th:if="${user.isActive}" class="badge bg-success">
-                                            <i class="bi bi-check-circle"></i> Active
+                                            <i class="bi bi-check-circle"></i> <span th:text="#{admin.active}">Active</span>
                                         </span>
                                         <span th:unless="${user.isActive}" class="badge bg-secondary">
-                                            <i class="bi bi-x-circle"></i> Inactive
+                                            <i class="bi bi-x-circle"></i> <span th:text="#{admin.inactive}">Inactive</span>
                                         </span>
                                     </td>
                                     <td>
                                         <span th:if="${user.lastLogin}" 
                                               th:text="${#temporals.format(user.lastLogin, 'dd MMM yyyy HH:mm')}">Never</span>
-                                        <span th:unless="${user.lastLogin}" class="text-muted">Never</span>
+                                        <span th:unless="${user.lastLogin}" class="text-muted" th:text="#{admin.never}">Never</span>
                                     </td>
                                     <td th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">01 Jan 2025</td>
                                     <td class="text-end">
                                         <div class="btn-group btn-group-sm">
                                             <a th:href="@{/admin/users/{id}/edit(id=${user.id})}" 
-                                               class="btn btn-outline-primary" title="Edit">
+                                               class="btn btn-outline-primary" title="Edit" th:title="#{admin.edit}">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
                                             <form th:action="@{/admin/users/{id}/toggle-active(id=${user.id})}" 
                                                   method="post" class="d-inline">
                                                 <button type="submit" class="btn btn-outline-warning" 
-                                                        th:title="${user.isActive} ? 'Deactivate' : 'Activate'">
+                                                        th:title="${user.isActive} ? #{admin.deactivate} : #{admin.activate}">
                                                     <i th:class="${user.isActive} ? 'bi bi-pause-circle' : 'bi bi-play-circle'"></i>
                                                 </button>
                                             </form>
                                             <button type="button" class="btn btn-outline-danger" 
                                                     data-bs-toggle="modal" 
                                                     th:data-bs-target="'#deleteModal' + ${user.id}"
-                                                    title="Delete">
+                                                    title="Delete" th:title="#{admin.delete}">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
@@ -146,18 +147,18 @@
                                             <div class="modal-dialog">
                                                 <div class="modal-content">
                                                     <div class="modal-header">
-                                                        <h5 class="modal-title">Confirm Delete</h5>
+                                                        <h5 class="modal-title" th:text="#{admin.confirmDelete}">Confirm Delete</h5>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                                     </div>
                                                     <div class="modal-body text-start">
-                                                        <p>Are you sure you want to delete user <strong th:text="${user.username}">username</strong>?</p>
-                                                        <p class="text-danger mb-0"><i class="bi bi-exclamation-triangle"></i> This will also delete all their submissions and progress!</p>
+                                                        <p th:text="#{admin.confirmDeleteUser(${user.username})}">Are you sure you want to delete user username?</p>
+                                                        <p class="text-danger mb-0"><i class="bi bi-exclamation-triangle"></i> <span th:text="#{admin.deleteUserWarning}">This will also delete all their submissions and progress!</span></p>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" th:text="#{admin.cancel}">Cancel</button>
                                                         <form th:action="@{/admin/users/{id}/delete(id=${user.id})}" method="post" class="d-inline">
                                                             <button type="submit" class="btn btn-danger">
-                                                                <i class="bi bi-trash"></i> Delete
+                                                                <i class="bi bi-trash"></i> <span th:text="#{admin.delete}">Delete</span>
                                                             </button>
                                                         </form>
                                                     </div>
@@ -169,9 +170,9 @@
                                 <tr th:if="${#lists.isEmpty(users)}">
                                     <td colspan="7" class="text-center text-muted py-5">
                                         <i class="bi bi-people" style="font-size: 3rem;"></i>
-                                        <p class="mb-0 mt-3">No users registered yet</p>
+                                        <p class="mb-0 mt-3" th:text="#{admin.noUsers}">No users registered yet</p>
                                         <a href="/admin/users/new" class="btn btn-primary mt-3">
-                                            <i class="bi bi-person-plus"></i> Add First User
+                                            <i class="bi bi-person-plus"></i> <span th:text="#{admin.addFirstUser}">Add First User</span>
                                         </a>
                                     </td>
                                 </tr>
@@ -188,7 +189,7 @@
                         <div class="card-body text-center">
                             <i class="bi bi-mortarboard-fill text-success" style="font-size: 2rem;"></i>
                             <h3 class="mb-0" th:text="${studentCount}">0</h3>
-                            <small class="text-muted">Students</small>
+                            <small class="text-muted" th:text="#{admin.students}">Students</small>
                         </div>
                     </div>
                 </div>
@@ -197,7 +198,7 @@
                         <div class="card-body text-center">
                             <i class="bi bi-person-workspace text-primary" style="font-size: 2rem;"></i>
                             <h3 class="mb-0" th:text="${teacherCount}">0</h3>
-                            <small class="text-muted">Teachers</small>
+                            <small class="text-muted" th:text="#{admin.teachers}">Teachers</small>
                         </div>
                     </div>
                 </div>
@@ -206,7 +207,7 @@
                         <div class="card-body text-center">
                             <i class="bi bi-shield-fill text-danger" style="font-size: 2rem;"></i>
                             <h3 class="mb-0" th:text="${adminCount}">0</h3>
-                            <small class="text-muted">Administrators</small>
+                            <small class="text-muted" th:text="#{admin.administrators}">Administrators</small>
                         </div>
                     </div>
                 </div>

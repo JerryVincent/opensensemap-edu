@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -62,11 +62,14 @@
     </style>
 </head>
 <body>
+    <div class="position-fixed top-0 end-0 p-3">
+        <div th:replace="~{fragments/lang-switch :: lang-switch-button('btn-light')}"></div>
+    </div>
     <div class="register-card">
         <div class="register-header">
             <i class="bi bi-person-plus"></i>
-            <h3 class="mb-0">Create Account</h3>
-            <p class="mb-0 mt-2 opacity-75">Join OpenSenseMap Edu</p>
+            <h3 class="mb-0" th:text="#{register.title}">Create Account</h3>
+            <p class="mb-0 mt-2 opacity-75" th:text="#{register.subtitle}">Join OpenSenseMap Edu</p>
         </div>
         <div class="register-body">
             <!-- Error Alert -->
@@ -77,12 +80,12 @@
 
             <form th:action="@{/register}" th:object="${registerForm}" method="post">
                 <div class="mb-3">
-                    <label for="username" class="form-label">Username *</label>
+                    <label for="username" class="form-label"><span th:text="#{auth.username}">Username</span> *</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
                         <input type="text" th:field="*{username}" 
                                th:class="${#fields.hasErrors('username')} ? 'form-control is-invalid' : 'form-control'"
-                               id="username" placeholder="Choose a username">
+                               id="username" placeholder="Choose a username" th:placeholder="#{register.username.placeholder}">
                     </div>
                     <div th:if="${#fields.hasErrors('username')}" class="text-danger small mt-1">
                         <span th:errors="*{username}">Username error</span>
@@ -90,12 +93,12 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email *</label>
+                    <label for="email" class="form-label"><span th:text="#{register.email}">Email</span> *</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope"></i></span>
                         <input type="email" th:field="*{email}"
                                th:class="${#fields.hasErrors('email')} ? 'form-control is-invalid' : 'form-control'"
-                               id="email" placeholder="your@email.com">
+                               id="email" placeholder="your@email.com" th:placeholder="#{register.email.placeholder}">
                     </div>
                     <div th:if="${#fields.hasErrors('email')}" class="text-danger small mt-1">
                         <span th:errors="*{email}">Email error</span>
@@ -103,21 +106,21 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="fullName" class="form-label">Full Name</label>
+                    <label for="fullName" class="form-label" th:text="#{register.fullName}">Full Name</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-card-text"></i></span>
                         <input type="text" th:field="*{fullName}" class="form-control"
-                               id="fullName" placeholder="Your full name (optional)">
+                               id="fullName" placeholder="Your full name (optional)" th:placeholder="#{register.fullName.placeholder}">
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label">Password *</label>
+                    <label for="password" class="form-label"><span th:text="#{auth.password}">Password</span> *</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
                         <input type="password" th:field="*{password}"
                                th:class="${#fields.hasErrors('password')} ? 'form-control is-invalid' : 'form-control'"
-                               id="password" placeholder="At least 6 characters">
+                               id="password" placeholder="At least 6 characters" th:placeholder="#{register.password.placeholder}">
                     </div>
                     <div th:if="${#fields.hasErrors('password')}" class="text-danger small mt-1">
                         <span th:errors="*{password}">Password error</span>
@@ -125,12 +128,12 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="confirmPassword" class="form-label">Confirm Password *</label>
+                    <label for="confirmPassword" class="form-label"><span th:text="#{register.confirmPassword}">Confirm Password</span> *</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
                         <input type="password" th:field="*{confirmPassword}"
                                th:class="${#fields.hasErrors('confirmPassword')} ? 'form-control is-invalid' : 'form-control'"
-                               id="confirmPassword" placeholder="Repeat your password">
+                               id="confirmPassword" placeholder="Repeat your password" th:placeholder="#{register.confirmPassword.placeholder}">
                     </div>
                     <div th:if="${#fields.hasErrors('confirmPassword')}" class="text-danger small mt-1">
                         <span th:errors="*{confirmPassword}">Confirm error</span>
@@ -138,19 +141,19 @@
                 </div>
 
                 <button type="submit" class="btn btn-success btn-register w-100 mb-3">
-                    <i class="bi bi-person-check"></i> Create Account
+                    <i class="bi bi-person-check"></i> <span th:text="#{register.submit}">Create Account</span>
                 </button>
             </form>
 
             <div class="text-center">
-                <p class="mb-0">Already have an account?
-                    <a th:href="@{/login}">Sign In</a>
+                <p class="mb-0"><span th:text="#{register.haveAccount}">Already have an account?</span>
+                    <a th:href="@{/login}" th:text="#{auth.signIn}">Sign In</a>
                 </p>
             </div>
 
             <div class="text-center mt-4">
                 <a th:href="@{/}" class="text-muted">
-                    <i class="bi bi-arrow-left"></i> Back to Home
+                    <i class="bi bi-arrow-left"></i> <span th:text="#{auth.backHome}">Back to Home</span>
                 </a>
             </div>
         </div>

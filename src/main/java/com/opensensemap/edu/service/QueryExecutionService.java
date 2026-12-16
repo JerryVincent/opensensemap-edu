@@ -1,5 +1,6 @@
 package com.opensensemap.edu.service;
 
+import com.opensensemap.edu.config.Messages;
 import com.opensensemap.edu.connector.WebDatabaseConnector;
 import com.opensensemap.edu.model.entity.QuerySubmission;
 import com.opensensemap.edu.model.entity.Task;
@@ -39,6 +40,7 @@ public class QueryExecutionService {
     private final TaskRepository taskRepository;
     private final EduUserRepository userRepository;
     private final UserProgressRepository progressRepository;
+    private final Messages messages;
 
     // ================================================================
     // SECURITY: Tables and columns that must not be exposed to students
@@ -82,7 +84,9 @@ public class QueryExecutionService {
             QuerySubmissionRepository submissionRepository,
             TaskRepository taskRepository,
             EduUserRepository userRepository,
-            UserProgressRepository progressRepository) {
+            UserProgressRepository progressRepository,
+            Messages messages) {
+        this.messages = messages;
         this.connectors = connectors;
         this.submissionRepository = submissionRepository;
         this.taskRepository = taskRepository;
@@ -112,9 +116,7 @@ public class QueryExecutionService {
             blocked.setRowsReturned(0);
             blocked.setExecutionTimeMs(0L);
             blocked.setIsCorrect(false);
-            blocked.setFeedback("✗ Access denied: The table '" + blockedTable +
-                    "' contains protected data and cannot be queried. " +
-                    "Use tables like device, sensor, measurement, or the provided views (view_devices, view_sensors).");
+            blocked.setFeedback(messages.get("feedback.accessDenied", blockedTable));
             blocked.setErrorMessage("Access to table '" + blockedTable + "' is not permitted.");
             return blocked;
         }
@@ -134,7 +136,7 @@ public class QueryExecutionService {
 
         // Validate if this is a task submission
         boolean isCorrect = false;
-        String feedback = errorMessage != null ? errorMessage : "Query executed successfully.";
+        String feedback = errorMessage != null ? errorMessage : messages.get("feedback.executed");
         Task task = null;
 
         if (wasSuccessful && taskId != null) {
@@ -313,7 +315,7 @@ public class QueryExecutionService {
      */
     private ValidationResult validateAgainstTask(Task task, WebDatabaseConnector.QueryResult studentResult) {
         if (task == null) {
-            return new ValidationResult(false, "Task not found");
+            return new ValidationResult(false, messages.get("feedback.taskNotFound"));
         }
 
         // Debug: Log what we have
@@ -340,8 +342,7 @@ public class QueryExecutionService {
         // If no validation query available, we cannot validate
         if (validationSql == null) {
             return new ValidationResult(false,
-                    "⚠ Query executed but cannot validate - no sample solution defined for this task. " +
-                            "Please ask your instructor to check your result.");
+                    messages.get("feedback.cannotValidate"));
         }
 
         // Execute validation query to get expected results
@@ -352,17 +353,14 @@ public class QueryExecutionService {
 
             if (expectedResult == null) {
                 return new ValidationResult(false,
-                        "⚠ Could not validate your answer. The validation query failed to execute.");
+                        messages.get("feedback.validationFailed"));
             }
 
             // Compare results
             ComparisonResult comparison = compareResults(studentResult, expectedResult);
 
             if (comparison.isMatch()) {
-                return new ValidationResult(true, String.format(
-                        "✓ Excellent! Your query returned the correct result. You earned %d points!",
-                        task.getPoints()
-                ));
+                return new ValidationResult(true, messages.get("feedback.correct", task.getPoints()));
             } else {
                 // Provide helpful feedback based on what's different
                 return new ValidationResult(false, comparison.getFeedback());
@@ -370,7 +368,7 @@ public class QueryExecutionService {
 
         } catch (Exception e) {
             return new ValidationResult(false,
-                    "⚠ Error validating your query: " + e.getMessage());
+                    messages.get("feedback.validationError", e.getMessage()));
         }
     }
 
@@ -384,26 +382,19 @@ public class QueryExecutionService {
         // Check if student returned no results
         if (studentResult.getRowCount() == 0 && expectedResult.getRowCount() > 0) {
             return new ComparisonResult(false,
-                    "✗ Your query returned no results, but it should return " + expectedResult.getRowCount() + " row(s). " +
-                            "Check your WHERE clause and table names.");
+                    messages.get("feedback.noResults", expectedResult.getRowCount()));
         }
 
         // Check row count
         if (studentResult.getRowCount() != expectedResult.getRowCount()) {
-            return new ComparisonResult(false, String.format(
-                    "✗ Row count mismatch: Your query returned %d row(s), but expected %d row(s). " +
-                            "Review your filtering conditions (WHERE clause) or check if you're querying the right data.",
-                    studentResult.getRowCount(), expectedResult.getRowCount()
-            ));
+            return new ComparisonResult(false, messages.get("feedback.rowCount",
+                    studentResult.getRowCount(), expectedResult.getRowCount()));
         }
 
         // Check column count
         if (studentResult.getColumnCount() != expectedResult.getColumnCount()) {
-            return new ComparisonResult(false, String.format(
-                    "✗ Column count mismatch: Your query returned %d column(s), but expected %d column(s). " +
-                            "Make sure you're selecting the correct columns as specified in the task.",
-                    studentResult.getColumnCount(), expectedResult.getColumnCount()
-            ));
+            return new ComparisonResult(false, messages.get("feedback.columnCount",
+                    studentResult.getColumnCount(), expectedResult.getColumnCount()));
         }
 
         // NOTE: Column names/aliases are intentionally NOT compared.
@@ -417,9 +408,7 @@ public class QueryExecutionService {
 
         if (!studentData.equals(expectedData)) {
             return new ComparisonResult(false,
-                    "✗ Data mismatch: Your query returned different data than expected. " +
-                            "The row count and columns are correct, but the actual values differ. " +
-                            "Check your filtering conditions and make sure you're querying the right records.");
+                    messages.get("feedback.dataMismatch"));
         }
 
         // All checks passed

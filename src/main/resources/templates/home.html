@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
@@ -87,12 +87,12 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link active" href="/"><i class="bi bi-house"></i> Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a></li>
-                <li class="nav-item"><a class="nav-link" href="/playground"><i class="bi bi-laptop"></i> SQL Playground</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/"><i class="bi bi-house"></i> <span th:text="#{nav.home}">Home</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="/playground"><i class="bi bi-laptop"></i> <span th:text="#{nav.playground}">SQL Playground</span></a></li>
                 <!-- Show when NOT authenticated -->
                 <li class="nav-item" sec:authorize="!isAuthenticated()">
-                    <a class="nav-link" href="/login"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+                    <a class="nav-link" href="/login"><i class="bi bi-box-arrow-in-right"></i> <span th:text="#{nav.login}">Login</span></a>
                 </li>
                 <!-- Show when authenticated -->
                 <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
@@ -100,16 +100,17 @@
                         <i class="bi bi-person-circle"></i> <span sec:authentication="name">User</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> My Dashboard</a></li>
-                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> Admin Panel</a></li>
+                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.myDashboard}">My Dashboard</span></a></li>
+                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> <span th:text="#{nav.adminPanel}">Admin Panel</span></a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post">
-                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button>
                             </form>
                         </li>
                     </ul>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>
@@ -118,10 +119,10 @@
 <!-- Hero Section -->
 <div class="hero-section">
     <div class="container">
-        <h1><i class="bi bi-database"></i> Learn SQL with Real Data</h1>
-        <p class="lead">Master database queries using live environmental sensor data from OpenSenseMap</p>
+        <h1><i class="bi bi-database"></i> <span th:text="#{home.hero.title}">Learn SQL with Real Data</span></h1>
+        <p class="lead" th:text="#{home.hero.subtitle}">Master database queries using live environmental sensor data from OpenSenseMap</p>
         <a href="/scenarios" class="btn btn-light btn-lg mt-3">
-            <i class="bi bi-play-circle"></i> Start Learning
+            <i class="bi bi-play-circle"></i> <span th:text="#{home.hero.cta}">Start Learning</span>
         </a>
     </div>
 </div>
@@ -134,8 +135,8 @@
                 <div class="feature-icon">
                     <i class="bi bi-clipboard-data"></i>
                 </div>
-                <h4>Real-World Data</h4>
-                <p>Query actual environmental sensor data from thousands of devices across Europe</p>
+                <h4 th:text="#{home.feature.data.title}">Real-World Data</h4>
+                <p th:text="#{home.feature.data.text}">Query actual environmental sensor data from thousands of devices across Europe</p>
             </div>
         </div>
         <div class="col-md-4 mb-4">
@@ -143,8 +144,8 @@
                 <div class="feature-icon">
                     <i class="bi bi-book"></i>
                 </div>
-                <h4>Story-Driven Learning</h4>
-                <p>Learn through engaging scenarios like "Air Quality Detective" and "City Planner"</p>
+                <h4 th:text="#{home.feature.story.title}">Story-Driven Learning</h4>
+                <p th:text="#{home.feature.story.text}">Learn through engaging scenarios like "Air Quality Detective" and "City Planner"</p>
             </div>
         </div>
         <div class="col-md-4 mb-4">
@@ -152,8 +153,8 @@
                 <div class="feature-icon">
                     <i class="bi bi-lightning"></i>
                 </div>
-                <h4>Instant Feedback</h4>
-                <p>Get immediate validation and hints to help you learn SQL effectively</p>
+                <h4 th:text="#{home.feature.feedback.title}">Instant Feedback</h4>
+                <p th:text="#{home.feature.feedback.text}">Get immediate validation and hints to help you learn SQL effectively</p>
             </div>
         </div>
     </div>
@@ -161,7 +162,7 @@
 
 <!-- Scenarios Preview -->
 <div class="container my-5">
-    <h2 class="text-center mb-4">Available Scenarios</h2>
+    <h2 class="text-center mb-4" th:text="#{home.available}">Available Scenarios</h2>
 
     <div class="row" th:if="${scenarios != null and !scenarios.empty}">
         <div class="col-md-6" th:each="scenario : ${scenarios}">
@@ -174,7 +175,7 @@
                         </h4>
                         <span class="badge badge-difficulty"
                               th:classappend="'difficulty-' + ${scenario.difficultyLevel}"
-                              th:text="${scenario.difficultyLabel}">
+                              th:text="#{|difficulty.${scenario.difficultyLevel}|}">
                                 Beginner
                             </span>
                     </div>
@@ -192,16 +193,16 @@
                         <div>
                                 <span class="badge bg-secondary me-2">
                                     <i class="bi bi-list-task"></i>
-                                    <span th:text="${scenario.totalTasks}">0</span> Tasks
+                                    <span th:text="#{common.tasks(${scenario.totalTasks})}">0 Tasks</span>
                                 </span>
                             <span class="badge bg-info" th:if="${scenario.estimatedTimeMinutes != null}">
                                     <i class="bi bi-clock"></i>
-                                    <span th:text="${scenario.estimatedTimeMinutes}">0</span> min
+                                    <span th:text="#{common.minutes(${scenario.estimatedTimeMinutes})}">0 min</span>
                                 </span>
                         </div>
                         <a th:href="@{/scenarios/{id}(id=${scenario.id})}"
                            class="btn btn-primary">
-                            Start <i class="bi bi-arrow-right"></i>
+                            <span th:text="#{common.start}">Start</span> <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
                 </div>
@@ -211,15 +212,15 @@
 
     <!-- Empty State -->
     <div class="alert alert-info text-center" th:if="${scenarios == null or scenarios.empty}">
-        <i class="bi bi-info-circle"></i> No scenarios available yet. Check back soon!
+        <i class="bi bi-info-circle"></i> <span th:text="#{home.empty}">No scenarios available yet. Check back soon!</span>
     </div>
 </div>
 
 <!-- Footer -->
 <footer class="bg-dark text-white py-4 mt-5">
     <div class="container text-center">
-        <p class="mb-0">&copy; 2025 OpenSenseMap Educational Tool</p>
-        <p class="mb-0 small">jvincent: Master Thesis Project - Geoinformatics and Spatial Data Science</p>
+        <p class="mb-0" th:text="#{footer.copyright}">&copy; 2025 OpenSenseMap Educational Tool</p>
+        <p class="mb-0 small" th:text="#{footer.thesis}">jvincent: Master Thesis Project - Geoinformatics and Spatial Data Science</p>
     </div>
 </footer>
 

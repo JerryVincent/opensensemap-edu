@@ -1,5 +1,6 @@
 package com.opensensemap.edu.controller;
 
+import com.opensensemap.edu.config.Messages;
 import com.opensensemap.edu.model.entity.EduUser;
 import com.opensensemap.edu.service.UserService;
 import jakarta.validation.Valid;
@@ -25,9 +26,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AuthController {
 
     private final UserService userService;
+    private final Messages messages;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, Messages messages) {
         this.userService = userService;
+        this.messages = messages;
     }
 
     /**
@@ -38,12 +41,12 @@ public class AuthController {
                             @RequestParam(value = "logout", required = false) String logout,
                             Model model) {
         if (error != null) {
-            model.addAttribute("error", "Invalid username or password");
+            model.addAttribute("error", messages.get("auth.error.badCredentials"));
         }
         if (logout != null) {
-            model.addAttribute("message", "You have been logged out successfully");
+            model.addAttribute("message", messages.get("auth.loggedOut"));
         }
-        model.addAttribute("title", "Login");
+        model.addAttribute("title", messages.get("nav.login"));
         return "auth/login";
     }
 
@@ -68,7 +71,7 @@ public class AuthController {
     @GetMapping("/register")
     public String registerPage(Model model) {
         model.addAttribute("registerForm", new RegisterForm());
-        model.addAttribute("title", "Register");
+        model.addAttribute("title", messages.get("auth.register"));
         return "auth/register";
     }
 
@@ -83,14 +86,14 @@ public class AuthController {
         
         // Check for validation errors
         if (result.hasErrors()) {
-            model.addAttribute("title", "Register");
+            model.addAttribute("title", messages.get("auth.register"));
             return "auth/register";
         }
 
         // Check password confirmation
         if (!form.getPassword().equals(form.getConfirmPassword())) {
-            model.addAttribute("error", "Passwords do not match");
-            model.addAttribute("title", "Register");
+            model.addAttribute("error", messages.get("auth.error.passwordMismatch"));
+            model.addAttribute("title", messages.get("auth.register"));
             return "auth/register";
         }
 
@@ -102,12 +105,12 @@ public class AuthController {
                     form.getFullName()
             );
             
-            redirectAttributes.addFlashAttribute("message", "Registration successful! Please log in.");
+            redirectAttributes.addFlashAttribute("message", messages.get("auth.registered"));
             return "redirect:/login";
             
         } catch (IllegalArgumentException e) {
-            model.addAttribute("error", e.getMessage());
-            model.addAttribute("title", "Register");
+            model.addAttribute("error", messages.get(e.getMessage()));
+            model.addAttribute("title", messages.get("auth.register"));
             return "auth/register";
         }
     }
@@ -117,7 +120,7 @@ public class AuthController {
      */
     @GetMapping("/access-denied")
     public String accessDenied(Model model) {
-        model.addAttribute("title", "Access Denied");
+        model.addAttribute("title", messages.get("denied.title"));
         return "auth/access-denied";
     }
 
@@ -125,22 +128,22 @@ public class AuthController {
      * Registration form DTO with validation
      */
     public static class RegisterForm {
-        @NotBlank(message = "Username is required")
-        @Size(min = 3, max = 50, message = "Username must be between 3 and 50 characters")
+        @NotBlank(message = "{validation.username.required}")
+        @Size(min = 3, max = 50, message = "{validation.username.size}")
         private String username;
 
-        @NotBlank(message = "Email is required")
-        @Email(message = "Please provide a valid email")
+        @NotBlank(message = "{validation.email.required}")
+        @Email(message = "{validation.email.invalid}")
         private String email;
 
-        @NotBlank(message = "Password is required")
-        @Size(min = 6, message = "Password must be at least 6 characters")
+        @NotBlank(message = "{validation.password.required}")
+        @Size(min = 6, message = "{validation.password.size}")
         private String password;
 
-        @NotBlank(message = "Please confirm your password")
+        @NotBlank(message = "{validation.confirmPassword.required}")
         private String confirmPassword;
 
-        @Size(max = 100, message = "Full name cannot exceed 100 characters")
+        @Size(max = 100, message = "{validation.fullName.size}")
         private String fullName;
 
         // Getters and Setters

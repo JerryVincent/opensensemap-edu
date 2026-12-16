@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
@@ -121,12 +121,12 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a></li>
-                <li class="nav-item"><a class="nav-link" href="/playground"><i class="bi bi-laptop"></i> SQL Playground</a></li>
+                <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> <span th:text="#{nav.home}">Home</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="/playground"><i class="bi bi-laptop"></i> <span th:text="#{nav.playground}">SQL Playground</span></a></li>
                 <!-- Show when NOT authenticated -->
                 <li class="nav-item" sec:authorize="!isAuthenticated()">
-                    <a class="nav-link" href="/login"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+                    <a class="nav-link" href="/login"><i class="bi bi-box-arrow-in-right"></i> <span th:text="#{nav.login}">Login</span></a>
                 </li>
                 <!-- Show when authenticated -->
                 <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
@@ -134,16 +134,17 @@
                         <i class="bi bi-person-circle"></i> <span sec:authentication="name">User</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> My Dashboard</a></li>
-                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> Admin Panel</a></li>
+                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.myDashboard}">My Dashboard</span></a></li>
+                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> <span th:text="#{nav.adminPanel}">Admin Panel</span></a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post">
-                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button>
                             </form>
                         </li>
                     </ul>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>
@@ -162,7 +163,7 @@
             </div>
             <div class="col-md-4 text-md-end">
                 <div class="badge bg-light text-dark" style="font-size: 1.2rem; padding: 1rem;">
-                    <strong><span th:text="${#sets.size(completedTaskIds)}">0</span> / <span th:text="${scenario.totalTasks}">0</span> Tasks</strong>
+                    <strong th:text="#{detail.tasksProgress(${#sets.size(completedTaskIds)}, ${scenario.totalTasks})}">0 / 0 Tasks</strong>
                 </div>
             </div>
         </div>
@@ -176,13 +177,13 @@
         <div class="col-md-4">
             <div class="card mb-4">
                 <div class="card-body">
-                    <h5><i class="bi bi-person-badge"></i> Your Role</h5>
+                    <h5><i class="bi bi-person-badge"></i> <span th:text="#{detail.yourRole}">Your Role</span></h5>
                     <p class="lead" th:text="${scenario.role}">Data Analyst</p>
 
-                    <h5 class="mt-4"><i class="bi bi-book"></i> Background</h5>
+                    <h5 class="mt-4"><i class="bi bi-book"></i> <span th:text="#{detail.background}">Background</span></h5>
                     <p th:text="${scenario.storyContext}">Story context...</p>
 
-                    <h5 class="mt-4"><i class="bi bi-lightbulb"></i> Learning Goals</h5>
+                    <h5 class="mt-4"><i class="bi bi-lightbulb"></i> <span th:text="#{detail.learningGoals}">Learning Goals</span></h5>
                     <ul>
                         <li th:each="objective : ${scenario.learningObjectives}"
                             th:text="${objective}">
@@ -198,12 +199,12 @@
             <!-- Playground Tip -->
             <div class="playground-tip mb-4">
                 <i class="bi bi-lightbulb-fill text-primary"></i>
-                <strong>Tip:</strong> Not sure about the database structure? Visit the
-                <a href="/playground"><i class="bi bi-terminal"></i> SQL Playground</a>
-                to explore the schema diagram and try example queries before starting.
+                <strong th:text="#{common.tip}">Tip:</strong> <span th:text="#{detail.tip.before}">Not sure about the database structure? Visit the</span>
+                <a href="/playground"><i class="bi bi-terminal"></i> <span th:text="#{nav.playground}">SQL Playground</span></a>
+                <span th:text="#{detail.tip.after}">to explore the schema diagram and try example queries before starting.</span>
             </div>
 
-            <h3 class="mb-4">Tasks</h3>
+            <h3 class="mb-4" th:text="#{scenarios.tasks}">Tasks</h3>
 
             <div th:each="task, iterStat : ${tasks}"
                  th:class="'task-card card' + (${completedTaskIds.contains(task.id)} ? ' task-done' : '')">
@@ -219,7 +220,7 @@
                         <div class="flex-grow-1">
                             <h4>
                                 <span th:text="${task.title}">Task Title</span>
-                                <span th:if="${completedTaskIds.contains(task.id)}" class="badge bg-success ms-2" style="font-size: 0.6em; vertical-align: middle;">
+                                <span th:if="${completedTaskIds.contains(task.id)}" class="badge bg-success ms-2" style="font-size: 0.6em; vertical-align: middle;" th:text="#{status.completed}">
                                     Completed
                                 </span>
                             </h4>
@@ -227,7 +228,7 @@
 
                             <!-- SQL Concepts -->
                             <div class="mb-3">
-                                <strong><i class="bi bi-code-square"></i> Concepts:</strong><br>
+                                <strong><i class="bi bi-code-square"></i> <span th:text="#{detail.concepts}">Concepts:</span></strong><br>
                                 <span class="concepts-badge"
                                       th:each="concept : ${task.sqlConcepts}"
                                       th:text="${concept}">
@@ -239,13 +240,13 @@
                             <div class="d-flex justify-content-between align-items-center">
                                     <span class="badge bg-warning text-dark">
                                         <i class="bi bi-trophy"></i>
-                                        <span th:text="${task.points}">10</span> points
+                                        <span th:text="#{common.pointsLong(${task.points})}">10 points</span>
                                     </span>
 
                                 <a th:href="@{/scenarios/{scenarioId}/task/{taskId}(scenarioId=${scenario.id}, taskId=${task.id})}"
                                    class="btn btn-start-task">
-                                    <span th:if="${!completedTaskIds.contains(task.id)}">Start Task <i class="bi bi-arrow-right"></i></span>
-                                    <span th:if="${completedTaskIds.contains(task.id)}"><i class="bi bi-arrow-repeat"></i> Review</span>
+                                    <span th:if="${!completedTaskIds.contains(task.id)}"><span th:text="#{detail.startTask}">Start Task</span> <i class="bi bi-arrow-right"></i></span>
+                                    <span th:if="${completedTaskIds.contains(task.id)}"><i class="bi bi-arrow-repeat"></i> <span th:text="#{detail.review}">Review</span></span>
                                 </a>
                             </div>
                         </div>
@@ -256,7 +257,7 @@
             <!-- Empty State -->
             <div class="alert alert-warning" th:if="${tasks == null or #lists.isEmpty(tasks)}">
                 <i class="bi bi-exclamation-triangle"></i>
-                No tasks available for this scenario yet.
+                <span th:text="#{detail.noTasks}">No tasks available for this scenario yet.</span>
             </div>
         </div>
     </div>
@@ -265,7 +266,7 @@
 <!-- Footer -->
 <footer class="bg-dark text-white py-4 mt-5">
     <div class="container text-center">
-        <p class="mb-0">&copy; 2025 OpenSenseMap Educational Tool</p>
+        <p class="mb-0" th:text="#{footer.copyright}">&copy; 2025 OpenSenseMap Educational Tool</p>
     </div>
 </footer>
 

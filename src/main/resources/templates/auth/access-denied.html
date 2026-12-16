@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,19 +30,22 @@
     </style>
 </head>
 <body>
+    <div class="position-fixed top-0 end-0 p-3">
+        <div th:replace="~{fragments/lang-switch :: lang-switch-button('btn-light')}"></div>
+    </div>
     <div class="denied-card">
         <i class="bi bi-shield-x denied-icon"></i>
-        <h2 class="mb-3">Access Denied</h2>
-        <p class="text-muted mb-4">
+        <h2 class="mb-3" th:text="#{denied.title}">Access Denied</h2>
+        <p class="text-muted mb-4" th:text="#{denied.text}">
             Sorry, you don't have permission to access this page.
             Please contact an administrator if you believe this is an error.
         </p>
         <div class="d-flex justify-content-center gap-3">
             <a th:href="@{/}" class="btn btn-outline-secondary">
-                <i class="bi bi-house"></i> Go Home
+                <i class="bi bi-house"></i> <span th:text="#{denied.goHome}">Go Home</span>
             </a>
             <a th:href="@{/dashboard}" class="btn btn-primary">
-                <i class="bi bi-speedometer2"></i> My Dashboard
+                <i class="bi bi-speedometer2"></i> <span th:text="#{nav.myDashboard}">My Dashboard</span>
             </a>
         </div>
     </div>

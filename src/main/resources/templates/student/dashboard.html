@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" 
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -112,13 +112,13 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a>
+                    <a class="nav-link" href="/"><i class="bi bi-house"></i> <span th:text="#{nav.home}">Home</span></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a>
+                    <a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link active" href="/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                    <a class="nav-link active" href="/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a>
                 </li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -126,18 +126,18 @@
                         <span sec:authentication="name">User</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                        <li><a class="dropdown-item" href="/dashboard/history"><i class="bi bi-clock-history"></i> History</a></li>
-                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> Admin Panel</a></li>
+                        <li><a class="dropdown-item" href="/dashboard/history"><i class="bi bi-clock-history"></i> <span th:text="#{nav.history}">History</span></a></li>
+                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> <span th:text="#{nav.adminPanel}">Admin Panel</span></a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post">
                                 <button type="submit" class="dropdown-item text-danger">
-                                    <i class="bi bi-box-arrow-right"></i> Logout
-                                </button>
+                                    <i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button>
                             </form>
                         </li>
                     </ul>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>
@@ -151,10 +151,10 @@
                  th:text="${#strings.toUpperCase(#strings.substring(user.username, 0, 1))}">U</div>
             <div>
                 <h2 class="mb-1">
-                    Welcome back, <span th:text="${user.fullName} ?: ${user.username}">Student</span>!
+                    <span th:text="#{dashboard.welcome(${user.fullName} ?: ${user.username})}">Welcome back, Student!</span>
                 </h2>
                 <p class="mb-0 opacity-75">
-                    <i class="bi bi-calendar3"></i> Continue your SQL learning journey
+                    <i class="bi bi-calendar3"></i> <span th:text="#{dashboard.subtitle}">Continue your SQL learning journey</span>
                 </p>
             </div>
         </div>
@@ -167,9 +167,9 @@
         <div class="col-md-6 col-lg-3 mb-3">
             <div class="card stat-card bg-gradient-primary text-white position-relative">
                 <div class="card-body">
-                    <h6 class="text-uppercase mb-1">Total Score</h6>
+                    <h6 class="text-uppercase mb-1" th:text="#{dashboard.totalScore}">Total Score</h6>
                     <h2 class="mb-0" th:text="${totalScore}">0</h2>
-                    <small>points earned</small>
+                    <small th:text="#{dashboard.pointsEarned}">points earned</small>
                     <i class="bi bi-trophy stat-icon"></i>
                 </div>
             </div>
@@ -177,9 +177,9 @@
         <div class="col-md-6 col-lg-3 mb-3">
             <div class="card stat-card bg-gradient-success text-white position-relative">
                 <div class="card-body">
-                    <h6 class="text-uppercase mb-1">Tasks Completed</h6>
+                    <h6 class="text-uppercase mb-1" th:text="#{dashboard.tasksCompleted}">Tasks Completed</h6>
                     <h2 class="mb-0" th:text="${completedTasks}">0</h2>
-                    <small>correct solutions</small>
+                    <small th:text="#{dashboard.correctSolutions}">correct solutions</small>
                     <i class="bi bi-check-circle stat-icon"></i>
                 </div>
             </div>
@@ -187,9 +187,9 @@
         <div class="col-md-6 col-lg-3 mb-3">
             <div class="card stat-card bg-gradient-info text-white position-relative">
                 <div class="card-body">
-                    <h6 class="text-uppercase mb-1">Submissions</h6>
+                    <h6 class="text-uppercase mb-1" th:text="#{dashboard.submissions}">Submissions</h6>
                     <h2 class="mb-0" th:text="${totalSubmissions}">0</h2>
-                    <small>queries executed</small>
+                    <small th:text="#{dashboard.queriesExecuted}">queries executed</small>
                     <i class="bi bi-send stat-icon"></i>
                 </div>
             </div>
@@ -197,9 +197,9 @@
         <div class="col-md-6 col-lg-3 mb-3">
             <div class="card stat-card bg-gradient-warning text-white position-relative">
                 <div class="card-body">
-                    <h6 class="text-uppercase mb-1">Scenarios</h6>
+                    <h6 class="text-uppercase mb-1" th:text="#{nav.scenarios}">Scenarios</h6>
                     <h2 class="mb-0" th:text="${#lists.size(completedScenarios)}">0</h2>
-                    <small>completed</small>
+                    <small th:text="#{dashboard.completedLower}">completed</small>
                     <i class="bi bi-journal-check stat-icon"></i>
                 </div>
             </div>
@@ -211,8 +211,8 @@
         <div class="col-lg-8 mb-4">
             <div class="card content-card">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-hourglass-split text-warning"></i> Continue Learning</h5>
-                    <a th:href="@{/scenarios}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <h5 class="mb-0"><i class="bi bi-hourglass-split text-warning"></i> <span th:text="#{dashboard.continueLearning}">Continue Learning</span></h5>
+                    <a th:href="@{/scenarios}" class="btn btn-sm btn-outline-primary" th:text="#{dashboard.viewAll}">View All</a>
                 </div>
                 <div class="card-body">
                     <!-- In Progress Scenarios -->
@@ -226,7 +226,7 @@
                                     </div>
                                     <span class="badge text-white" 
                                           th:classappend="'difficulty-' + ${progress.scenario.difficultyLevel}"
-                                          th:text="${progress.scenario.difficultyLabel}">Beginner</span>
+                                          th:text="#{|difficulty.${progress.scenario.difficultyLevel}|}">Beginner</span>
                                 </div>
                                 <div class="progress mb-2" style="height: 10px;">
                                     <div class="progress-bar bg-success" role="progressbar" 
@@ -237,14 +237,13 @@
                                 <div class="d-flex justify-content-between align-items-center">
                                     <small class="text-muted">
                                         <i class="bi bi-list-check"></i> 
-                                        <span th:text="${progress.tasksCompleted}">0</span> / 
-                                        <span th:text="${progress.totalTasks}">0</span> tasks
+                                        <span th:text="#{dashboard.tasksOf(${progress.tasksCompleted}, ${progress.totalTasks})}">0 / 0 tasks</span>
                                         &bull; 
                                         <i class="bi bi-trophy"></i>
-                                        <span th:text="${progress.score}">0</span> pts
+                                        <span th:text="#{common.points(${progress.score})}">0 pts</span>
                                     </small>
                                     <a th:href="@{/scenarios/{id}(id=${progress.scenario.id})}" class="btn btn-sm btn-primary">
-                                        <i class="bi bi-play-fill"></i> Continue
+                                        <i class="bi bi-play-fill"></i> <span th:text="#{dashboard.continue}">Continue</span>
                                     </a>
                                 </div>
                             </div>
@@ -254,12 +253,12 @@
                     <!-- No Progress Yet -->
                     <div th:if="${#lists.size(inProgressScenarios) == 0}" class="text-center py-4">
                         <i class="bi bi-rocket-takeoff" style="font-size: 3rem; color: #ddd;"></i>
-                        <h5 class="mt-3 text-muted">No scenarios started yet</h5>
-                        <p class="text-muted">Choose a scenario below to begin your SQL journey!</p>
+                        <h5 class="mt-3 text-muted" th:text="#{dashboard.noneStarted}">No scenarios started yet</h5>
+                        <p class="text-muted" th:text="#{dashboard.chooseBelow}">Choose a scenario below to begin your SQL journey!</p>
                     </div>
 
                     <!-- Available Scenarios -->
-                    <h6 class="mt-4 mb-3"><i class="bi bi-collection"></i> Available Scenarios</h6>
+                    <h6 class="mt-4 mb-3"><i class="bi bi-collection"></i> <span th:text="#{home.available}">Available Scenarios</span></h6>
                     <div class="row">
                         <div th:each="scenario : ${availableScenarios}" class="col-md-6 mb-3">
                             <div class="card scenario-card h-100">
@@ -268,23 +267,23 @@
                                         <h6 class="mb-0" th:text="${scenario.title}">Scenario</h6>
                                         <span class="badge text-white" 
                                               th:classappend="'difficulty-' + ${scenario.difficultyLevel}"
-                                              th:text="${scenario.difficultyLabel}">Beginner</span>
+                                              th:text="#{|difficulty.${scenario.difficultyLevel}|}">Beginner</span>
                                     </div>
                                     <p class="text-muted small mb-2" 
                                        th:text="${#strings.abbreviate(scenario.description, 80)}">Description...</p>
                                     <div class="d-flex justify-content-between align-items-center">
                                         <small class="text-muted">
-                                            <i class="bi bi-list-task"></i> <span th:text="${scenario.totalTasks}">0</span> tasks
+                                            <i class="bi bi-list-task"></i> <span th:text="#{common.tasks(${scenario.totalTasks})}">0 tasks</span>
                                         </small>
                                         <a th:href="@{/scenarios/{id}(id=${scenario.id})}" class="btn btn-sm btn-outline-primary">
-                                            Start <i class="bi bi-arrow-right"></i>
+                                            <span th:text="#{common.start}">Start</span> <i class="bi bi-arrow-right"></i>
                                         </a>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div th:if="${#lists.isEmpty(availableScenarios)}" class="col-12">
-                            <p class="text-muted text-center">No scenarios available yet. Check back soon!</p>
+                            <p class="text-muted text-center" th:text="#{home.empty}">No scenarios available yet. Check back soon!</p>
                         </div>
                     </div>
                 </div>
@@ -296,7 +295,7 @@
             <!-- Completed Scenarios -->
             <div class="card content-card mb-4">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0"><i class="bi bi-trophy text-success"></i> Completed</h5>
+                    <h5 class="mb-0"><i class="bi bi-trophy text-success"></i> <span th:text="#{status.completed}">Completed</span></h5>
                 </div>
                 <div class="card-body">
                     <div th:if="${#lists.size(completedScenarios) > 0}">
@@ -307,14 +306,14 @@
                             <div class="flex-grow-1">
                                 <h6 class="mb-0" th:text="${progress.scenario.title}">Scenario</h6>
                                 <small class="text-muted">
-                                    <i class="bi bi-trophy"></i> <span th:text="${progress.score}">0</span> pts
+                                    <i class="bi bi-trophy"></i> <span th:text="#{common.points(${progress.score})}">0 pts</span>
                                 </small>
                             </div>
                         </div>
                     </div>
                     <div th:if="${#lists.size(completedScenarios) == 0}" class="text-center py-3">
                         <i class="bi bi-emoji-smile" style="font-size: 2rem; color: #ddd;"></i>
-                        <p class="text-muted small mb-0 mt-2">Complete a scenario to see it here!</p>
+                        <p class="text-muted small mb-0 mt-2" th:text="#{dashboard.completeToSee}">Complete a scenario to see it here!</p>
                     </div>
                 </div>
             </div>
@@ -322,15 +321,15 @@
             <!-- Quick Tips -->
             <div class="card content-card bg-light">
                 <div class="card-header bg-transparent">
-                    <h5 class="mb-0"><i class="bi bi-lightbulb text-warning"></i> Quick Tips</h5>
+                    <h5 class="mb-0"><i class="bi bi-lightbulb text-warning"></i> <span th:text="#{dashboard.tips}">Quick Tips</span></h5>
                 </div>
                 <div class="card-body">
                     <ul class="small mb-0">
-                        <li class="mb-2">Start with <strong>Beginner</strong> scenarios if you're new to SQL</li>
-                        <li class="mb-2">Use the <strong>hint button</strong> if you get stuck</li>
-                        <li class="mb-2">Try to understand the query before copying solutions</li>
-                        <li class="mb-2">Experiment in the <a href="/playground">SQL Playground</a></li>
-                        <li>Review your <a th:href="@{/dashboard/history}">submission history</a> to learn from mistakes</li>
+                        <li class="mb-2" th:utext="#{dashboard.tip1}">Start with <strong>Beginner</strong> scenarios if you're new to SQL</li>
+                        <li class="mb-2" th:utext="#{dashboard.tip2}">Use the <strong>hint button</strong> if you get stuck</li>
+                        <li class="mb-2" th:text="#{dashboard.tip3}">Try to understand the query before copying solutions</li>
+                        <li class="mb-2" th:utext="#{dashboard.tip4}">Experiment in the <a href="/playground">SQL Playground</a></li>
+                        <li th:utext="#{dashboard.tip5}">Review your <a href="/dashboard/history">submission history</a> to learn from mistakes</li>
                     </ul>
                 </div>
             </div>
@@ -341,7 +340,7 @@
 <!-- Footer -->
 <footer class="py-4 mt-5" style="background-color: #2c3e50; color: white;">
     <div class="container text-center">
-        <p class="mb-0">&copy; 2025 OpenSenseMap Educational Tool | Master Thesis Project</p>
+        <p class="mb-0" th:text="#{footer.copyrightThesis}">&copy; 2025 OpenSenseMap Educational Tool | Master Thesis Project</p>
     </div>
 </footer>
 

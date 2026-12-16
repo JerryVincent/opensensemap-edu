@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
@@ -447,12 +447,12 @@
         </a>
         <div class="d-flex align-items-center">
             <a th:href="@{/scenarios/{id}(id=${scenario.id})}" class="btn btn-sm btn-outline-light me-2">
-                <i class="bi bi-arrow-left"></i> Back to Scenario
+                <i class="bi bi-arrow-left"></i> <span th:text="#{work.backToScenario}">Back to Scenario</span>
             </a>
             <!-- Show login button if not logged in -->
             <span th:if="${!isLoggedIn}">
                 <a href="/login" class="btn btn-sm btn-warning">
-                    <i class="bi bi-box-arrow-in-right"></i> Login to Save Progress
+                    <i class="bi bi-box-arrow-in-right"></i> <span th:text="#{work.loginToSave}">Login to Save Progress</span>
                 </a>
             </span>
             <!-- Show user dropdown if logged in -->
@@ -462,18 +462,18 @@
                     <span sec:authentication="name">User</span>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdownWorkspace">
-                    <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> My Dashboard</a></li>
-                    <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> Admin Panel</a></li>
+                    <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.myDashboard}">My Dashboard</span></a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> <span th:text="#{nav.adminPanel}">Admin Panel</span></a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form th:action="@{/logout}" method="post">
                             <button type="submit" class="dropdown-item text-danger">
-                                <i class="bi bi-box-arrow-right"></i> Logout
-                            </button>
+                                <i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button>
                         </form>
                     </li>
                 </ul>
             </div>
+            <div th:replace="~{fragments/lang-switch :: lang-switch-button('btn-outline-light')}"></div>
         </div>
     </div>
 </nav>
@@ -484,9 +484,9 @@
         <div class="d-flex justify-content-between align-items-center">
             <div>
                 <i class="bi bi-exclamation-triangle"></i>
-                <strong>You're not logged in!</strong> Your progress won't be saved.
-                <a href="/login" class="text-white text-decoration-underline">Login</a> or
-                <a href="/register" class="text-white text-decoration-underline">Register</a> to track your progress.
+                <strong th:text="#{work.notLoggedIn}">You're not logged in!</strong> <span th:text="#{work.notSaved}">Your progress won't be saved.</span>
+                <a href="/login" class="text-white text-decoration-underline" th:text="#{nav.login}">Login</a> <span th:text="#{work.or}">or</span>
+                <a href="/register" class="text-white text-decoration-underline" th:text="#{auth.register}">Register</a> <span th:text="#{work.toTrack}">to track your progress.</span>
             </div>
             <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.parentElement.style.display='none'"></button>
         </div>
@@ -498,12 +498,12 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <h2 th:text="'Task ' + ${task.taskOrder} + ': ' + ${task.title}">Task Title</h2>
+                <h2 th:text="#{work.taskTitle(${task.taskOrder}, ${task.title})}">Task Title</h2>
                 <p class="mb-0" th:text="${scenario.title}">Scenario Name</p>
             </div>
             <div class="text-end">
                 <span class="badge bg-warning text-dark" style="font-size: 1.2rem; padding: 0.75rem 1.5rem;">
-                    <i class="bi bi-trophy"></i> <span th:text="${task.points}">10</span> points
+                    <i class="bi bi-trophy"></i> <span th:text="#{common.pointsLong(${task.points})}">10 points</span>
                 </span>
             </div>
         </div>
@@ -517,11 +517,11 @@
         <div class="col-lg-8">
             <!-- Task Description -->
             <div class="task-description">
-                <h4><i class="bi bi-clipboard-check"></i> Your Mission</h4>
+                <h4><i class="bi bi-clipboard-check"></i> <span th:text="#{work.mission}">Your Mission</span></h4>
                 <p class="lead" th:utext="${task.description}">Task description goes here...</p>
 
                 <div class="mt-3">
-                    <strong><i class="bi bi-code-square"></i> SQL Concepts:</strong>
+                    <strong><i class="bi bi-code-square"></i> <span th:text="#{work.sqlConcepts}">SQL Concepts:</span></strong>
                     <span class="badge bg-info ms-2"
                           th:each="concept : ${task.sqlConcepts}"
                           th:text="${concept}">
@@ -530,11 +530,11 @@
                 </div>
 
                 <button class="btn btn-hint btn-sm mt-3" onclick="toggleHint()" th:if="${task.hint != null}">
-                    <i class="bi bi-lightbulb"></i> Show Hint
+                    <i class="bi bi-lightbulb"></i> <span th:text="#{work.showHint}">Show Hint</span>
                 </button>
 
                 <div class="hint-box" id="hintBox">
-                    <strong><i class="bi bi-lightbulb-fill"></i> Hint:</strong>
+                    <strong><i class="bi bi-lightbulb-fill"></i> <span th:text="#{work.hint}">Hint:</span></strong>
                     <p class="mb-0 mt-2" th:text="${task.hint}">Hint text...</p>
                 </div>
             </div>
@@ -542,9 +542,9 @@
             <!-- SQL Editor -->
             <div class="sql-editor-container">
                 <div class="d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0"><i class="bi bi-terminal"></i> SQL Editor</h4>
+                    <h4 class="mb-0"><i class="bi bi-terminal"></i> <span th:text="#{work.sqlEditor}">SQL Editor</span></h4>
                     <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#schemaModal">
-                        <i class="bi bi-diagram-3"></i> View Schema
+                        <i class="bi bi-diagram-3"></i> <span th:text="#{work.viewSchema}">View Schema</span>
                     </button>
                 </div>
                 <textarea id="sqlEditor"></textarea>
@@ -552,17 +552,17 @@
                 <div class="d-flex justify-content-between align-items-center mt-3">
                     <div>
                         <button class="btn btn-execute" onclick="executeQuery()">
-                            <i class="bi bi-play-circle"></i> Execute Query
+                            <i class="bi bi-play-circle"></i> <span th:text="#{work.execute}">Execute Query</span>
                         </button>
                         <button class="btn btn-secondary ms-2" onclick="clearEditor()">
-                            <i class="bi bi-x-circle"></i> Clear
+                            <i class="bi bi-x-circle"></i> <span th:text="#{work.clear}">Clear</span>
                         </button>
                     </div>
                     <div class="loading-spinner" id="loadingSpinner">
                         <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
+                            <span class="visually-hidden" th:text="#{work.loading}">Loading...</span>
                         </div>
-                        <span class="ms-2">Executing...</span>
+                        <span class="ms-2" th:text="#{work.executing}">Executing...</span>
                     </div>
                 </div>
             </div>
@@ -574,10 +574,10 @@
                 <!-- View Toggle Buttons -->
                 <div id="viewToggle" class="mt-3" style="display: none;">
                     <button class="btn btn-outline-primary btn-sm view-toggle-btn active" id="tableViewBtn" onclick="showTableView()">
-                        <i class="bi bi-table"></i> Table View
+                        <i class="bi bi-table"></i> <span th:text="#{work.tableView}">Table View</span>
                     </button>
                     <button class="btn btn-outline-primary btn-sm view-toggle-btn" id="mapViewBtn" onclick="showMapView()">
-                        <i class="bi bi-geo-alt"></i> Map View
+                        <i class="bi bi-geo-alt"></i> <span th:text="#{work.mapView}">Map View</span>
                     </button>
                     <span id="mapDataInfo" class="text-muted ms-2 small"></span>
                 </div>
@@ -593,7 +593,7 @@
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="#4eaf47" style="vertical-align: -3px; margin-right: 4px;">
                         <path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18-.21 0-.41-.06-.57-.18l-7.9-4.44A.991.991 0 013 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18.21 0 .41.06.57.18l7.9 4.44c.32.17.53.5.53.88v9z"/>
                     </svg>
-                    senseBox Geographic Distribution
+                    <span th:text="#{work.mapTitle}">senseBox Geographic Distribution</span>
                 </h5>
                 <div id="resultsMap"></div>
                 <div class="map-stats" id="mapStats"></div>
@@ -606,7 +606,7 @@
                 <!-- Expected Result -->
                 <div class="card mb-3">
                     <div class="card-body">
-                        <h5><i class="bi bi-target"></i> Expected Result</h5>
+                        <h5><i class="bi bi-target"></i> <span th:text="#{work.expected}">Expected Result</span></h5>
                         <p class="text-muted" th:text="${task.expectedResultDescription}">
                             Expected result description...
                         </p>
@@ -616,14 +616,14 @@
                 <!-- Task Navigation -->
                 <div class="card mb-3">
                     <div class="card-body">
-                        <h5><i class="bi bi-list-task"></i> Tasks</h5>
+                        <h5><i class="bi bi-list-task"></i> <span th:text="#{scenarios.tasks}">Tasks</span></h5>
                         <div class="list-group list-group-flush">
                             <a th:each="t : ${allTasks}"
                                th:href="@{/scenarios/{scenarioId}/task/{taskId}(scenarioId=${scenario.id}, taskId=${t.id})}"
                                th:class="'list-group-item list-group-item-action'
                                    + (${t.id == task.id} ? ' active' : '')
                                    + (${completedTaskIds.contains(t.id)} ? ' task-completed' : '')">
-                                Task <span th:text="${t.taskOrder}">1</span>:
+                                <span th:text="#{work.taskNumber(${t.taskOrder})}">Task 1:</span>
                                 <span th:text="${t.title}">Title</span>
                                 <span class="task-check" th:if="${completedTaskIds.contains(t.id)}">
                                     <i class="bi bi-check-circle-fill text-success"></i>
@@ -637,21 +637,21 @@
                 <div class="card mb-3 border-primary">
                     <div class="card-body text-center">
                         <button class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#schemaModal">
-                            <i class="bi bi-diagram-3"></i> View Database Schema
+                            <i class="bi bi-diagram-3"></i> <span th:text="#{work.viewDbSchema}">View Database Schema</span>
                         </button>
-                        <small class="text-muted d-block mt-1">See tables, columns &amp; relationships</small>
+                        <small class="text-muted d-block mt-1" th:text="#{work.schemaSub}">See tables, columns &amp; relationships</small>
                     </div>
                 </div>
 
                 <!-- Help Card -->
                 <div class="card bg-light">
                     <div class="card-body">
-                        <h6><i class="bi bi-info-circle"></i> Need Help?</h6>
+                        <h6><i class="bi bi-info-circle"></i> <span th:text="#{work.needHelp}">Need Help?</span></h6>
                         <ul class="small mb-0">
-                            <li>Use LIMIT to reduce results</li>
-                            <li>Check your spelling carefully</li>
-                            <li>Remember to end with semicolon</li>
-                            <li>Click "Show Hint" if stuck</li>
+                            <li th:text="#{work.help1}">Use LIMIT to reduce results</li>
+                            <li th:text="#{work.help2}">Check your spelling carefully</li>
+                            <li th:text="#{work.help3}">Remember to end with semicolon</li>
+                            <li th:text="#{work.help4}">Click "Show Hint" if stuck</li>
                         </ul>
                     </div>
                 </div>
@@ -666,7 +666,7 @@
         <div class="modal-content">
             <div class="modal-header" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white;">
                 <h5 class="modal-title" id="schemaModalLabel">
-                    <i class="bi bi-diagram-3"></i> Database Schema (ER Diagram)
+                    <i class="bi bi-diagram-3"></i> <span th:text="#{schema.title}">Database Schema (ER Diagram)</span>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -688,9 +688,9 @@
                         <line x1="35" y1="92" x2="285" y2="92" stroke="#e5e7eb" stroke-width="1"/>
                         <text x="35" y="112" fill="#1f2937" font-size="13" font-family="monospace">name</text>
                         <text x="35" y="132" fill="#1f2937" font-size="13" font-family="monospace">exposure</text>
-                        <text x="140" y="132" fill="#9ca3af" font-size="11" font-family="system-ui">outdoor / indoor / mobile</text>
+                        <text x="140" y="132" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.exposureValues}">outdoor / indoor / mobile</text>
                         <text x="35" y="152" fill="#1f2937" font-size="13" font-family="monospace">status</text>
-                        <text x="140" y="152" fill="#9ca3af" font-size="11" font-family="system-ui">active / inactive / old</text>
+                        <text x="140" y="152" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.statusValues}">active / inactive / old</text>
                         <text x="35" y="172" fill="#1f2937" font-size="13" font-family="monospace">latitude</text>
                         <text x="35" y="192" fill="#1f2937" font-size="13" font-family="monospace">longitude</text>
                         <text x="35" y="212" fill="#1f2937" font-size="13" font-family="monospace">model</text>
@@ -709,9 +709,9 @@
                         <line x1="425" y1="92" x2="655" y2="92" stroke="#e5e7eb" stroke-width="1"/>
                         <text x="425" y="112" fill="#1f2937" font-size="13" font-family="monospace"><tspan font-weight="700" fill="#e67e22">FK</tspan>  device_id</text>
                         <text x="425" y="136" fill="#1f2937" font-size="13" font-family="monospace">title</text>
-                        <text x="485" y="136" fill="#9ca3af" font-size="11" font-family="system-ui">e.g. "Temperatur"</text>
+                        <text x="485" y="136" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.egTitle}">e.g. "Temperatur"</text>
                         <text x="425" y="158" fill="#1f2937" font-size="13" font-family="monospace">unit</text>
-                        <text x="485" y="158" fill="#9ca3af" font-size="11" font-family="system-ui">e.g. "°C", "µg/m³"</text>
+                        <text x="485" y="158" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.egUnit}">e.g. "°C", "µg/m³"</text>
                         <text x="425" y="180" fill="#1f2937" font-size="13" font-family="monospace">sensor_type</text>
                         <text x="425" y="202" fill="#1f2937" font-size="13" font-family="monospace">icon</text>
                     </g>
@@ -726,9 +726,9 @@
                         <line x1="425" y1="370" x2="655" y2="370" stroke="#e5e7eb" stroke-width="1"/>
                         <text x="425" y="392" fill="#1f2937" font-size="13" font-family="monospace"><tspan font-weight="700" fill="#e67e22">FK</tspan>  sensor_id</text>
                         <text x="425" y="416" fill="#1f2937" font-size="13" font-family="monospace">value</text>
-                        <text x="495" y="416" fill="#9ca3af" font-size="11" font-family="system-ui">the sensor reading</text>
+                        <text x="495" y="416" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.value}">the sensor reading</text>
                         <text x="425" y="440" fill="#1f2937" font-size="13" font-family="monospace">time</text>
-                        <text x="495" y="440" fill="#9ca3af" font-size="11" font-family="system-ui">when it was measured</text>
+                        <text x="495" y="440" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.time}">when it was measured</text>
                     </g>
 
                     <!-- device → sensor -->
@@ -748,7 +748,7 @@
                     <!-- JOIN HINTS -->
                     <g filter="url(#mshadow)">
                         <rect x="20" y="330" width="280" height="95" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-                        <text x="35" y="356" fill="#475569" font-size="13" font-weight="700" font-family="system-ui">How to JOIN tables:</text>
+                        <text x="35" y="356" fill="#475569" font-size="13" font-weight="700" font-family="system-ui" th:text="#{schema.howToJoin}">How to JOIN tables:</text>
                         <text x="35" y="380" fill="#1f2937" font-size="12.5" font-family="monospace">sensor.device_id = device.id</text>
                         <text x="35" y="404" fill="#1f2937" font-size="12.5" font-family="monospace">measurement.sensor_id = sensor.id</text>
                     </g>
@@ -756,43 +756,43 @@
                     <!-- LEGEND -->
                     <g filter="url(#mshadow)">
                         <rect x="720" y="25" width="220" height="145" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
-                        <text x="740" y="50" fill="#374151" font-size="14" font-weight="700" font-family="system-ui">Legend</text>
+                        <text x="740" y="50" fill="#374151" font-size="14" font-weight="700" font-family="system-ui" th:text="#{schema.legend}">Legend</text>
                         <line x1="740" y1="58" x2="920" y2="58" stroke="#e5e7eb" stroke-width="1"/>
                         <text x="740" y="82" font-size="13" font-family="monospace"><tspan font-weight="700" fill="#3b82f6">PK</tspan></text>
-                        <text x="785" y="82" fill="#4b5563" font-size="12.5" font-family="system-ui">= Primary Key (unique ID)</text>
+                        <text x="785" y="82" fill="#4b5563" font-size="12.5" font-family="system-ui" th:text="#{schema.pk}">= Primary Key (unique ID)</text>
                         <text x="740" y="106" font-size="13" font-family="monospace"><tspan font-weight="700" fill="#e67e22">FK</tspan></text>
-                        <text x="785" y="106" fill="#4b5563" font-size="12.5" font-family="system-ui">= Foreign Key (link)</text>
+                        <text x="785" y="106" fill="#4b5563" font-size="12.5" font-family="system-ui" th:text="#{schema.fk}">= Foreign Key (link)</text>
                         <text x="740" y="130" font-size="13" font-family="system-ui"><tspan fill="#e67e22" font-weight="700">1 : N</tspan></text>
-                        <text x="785" y="130" fill="#4b5563" font-size="12.5" font-family="system-ui">= One-to-Many</text>
+                        <text x="785" y="130" fill="#4b5563" font-size="12.5" font-family="system-ui" th:text="#{schema.oneToMany}">= One-to-Many</text>
                         <line x1="740" y1="148" x2="762" y2="148" stroke="#e67e22" stroke-width="2.5"/>
                         <polygon points="762,144 772,148 762,152" fill="#e67e22"/>
-                        <text x="785" y="153" fill="#4b5563" font-size="12.5" font-family="system-ui">= Relationship</text>
+                        <text x="785" y="153" fill="#4b5563" font-size="12.5" font-family="system-ui" th:text="#{schema.relationship}">= Relationship</text>
                     </g>
 
                     <!-- VIEWS -->
                     <g filter="url(#mshadow)">
                         <rect x="720" y="205" width="220" height="300" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" stroke-dasharray="6,3"/>
-                        <text x="740" y="233" fill="#16a34a" font-size="14" font-weight="700" font-family="system-ui">Available Views</text>
-                        <text x="740" y="252" fill="#6b7280" font-size="11" font-family="system-ui">(pre-built queries you can use)</text>
+                        <text x="740" y="233" fill="#16a34a" font-size="14" font-weight="700" font-family="system-ui" th:text="#{schema.views}">Available Views</text>
+                        <text x="740" y="252" fill="#6b7280" font-size="11" font-family="system-ui" th:text="#{schema.viewsSub}">(pre-built queries you can use)</text>
                         <rect x="740" y="268" width="180" height="30" rx="6" fill="#dcfce7"/>
                         <text x="752" y="289" fill="#166534" font-size="12.5" font-weight="600" font-family="monospace">view_devices</text>
-                        <text x="740" y="314" fill="#4b5563" font-size="11.5" font-family="system-ui">Active devices with sensor</text>
-                        <text x="740" y="330" fill="#4b5563" font-size="11.5" font-family="system-ui">count and location</text>
+                        <text x="740" y="314" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewDevices1}">Active devices with sensor</text>
+                        <text x="740" y="330" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewDevices2}">count and location</text>
                         <rect x="740" y="345" width="180" height="30" rx="6" fill="#dcfce7"/>
                         <text x="752" y="366" fill="#166534" font-size="12.5" font-weight="600" font-family="monospace">view_sensors</text>
-                        <text x="740" y="391" fill="#4b5563" font-size="11.5" font-family="system-ui">Sensors joined with device</text>
-                        <text x="740" y="407" fill="#4b5563" font-size="11.5" font-family="system-ui">info and location</text>
+                        <text x="740" y="391" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewSensors1}">Sensors joined with device</text>
+                        <text x="740" y="407" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewSensors2}">info and location</text>
                         <rect x="740" y="422" width="180" height="30" rx="6" fill="#dcfce7"/>
                         <text x="752" y="443" fill="#166534" font-size="12" font-weight="600" font-family="monospace">view_recent_measurements</text>
-                        <text x="740" y="468" fill="#4b5563" font-size="11.5" font-family="system-ui">Last 24h readings with</text>
-                        <text x="740" y="484" fill="#4b5563" font-size="11.5" font-family="system-ui">sensor and device info</text>
+                        <text x="740" y="468" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewRecent1}">Last 24h readings with</text>
+                        <text x="740" y="484" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewRecent2}">sensor and device info</text>
                     </g>
                 </svg>
             </div>
             <div class="modal-footer">
-                <small class="text-muted me-auto"><i class="bi bi-lightbulb"></i> Use JOIN to connect tables using the FK (Foreign Key) columns</small>
+                <small class="text-muted me-auto"><i class="bi bi-lightbulb"></i> <span th:text="#{schema.joinTip}">Use JOIN to connect tables using the FK (Foreign Key) columns</span></small>
                 <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
-                    <i class="bi bi-arrow-left"></i> Back to Task
+                    <i class="bi bi-arrow-left"></i> <span th:text="#{schema.backToTask}">Back to Task</span>
                 </button>
             </div>
         </div>
@@ -815,6 +815,40 @@
     const scenarioId = /*[[${scenario.id}]]*/ 1;
     const isLoggedIn = /*[[${isLoggedIn}]]*/ false;
     const currentTaskOrder = /*[[${task.taskOrder}]]*/ 1;
+
+    // Translated UI text (from messages*.properties); {0}, {1} are filled in by fmt()
+    const T = {
+        outdoor: /*[[#{map.outdoor}]]*/ 'Outdoor',
+        indoor: /*[[#{map.indoor}]]*/ 'Indoor',
+        mobile: /*[[#{map.mobile}]]*/ 'Mobile',
+        unknown: /*[[#{map.unknown}]]*/ 'Unknown',
+        unknownDevice: /*[[#{map.unknownDevice}]]*/ 'Unknown Device',
+        legendTitle: /*[[#{map.legendTitle}]]*/ 'senseBox Devices',
+        devicesMapped: /*[[#{map.devicesMapped}]]*/ '{0} devices mapped',
+        totalRows: /*[[#{map.totalRows}]]*/ '{0} total rows',
+        clickMarker: /*[[#{map.clickMarker}]]*/ 'Click a marker for details',
+        editorPlaceholder: /*[[#{js.editorPlaceholder}]]*/ 'Write your SQL query here...',
+        emptyQuery: /*[[#{js.emptyQuery}]]*/ 'Please write a SQL query first!',
+        executeError: /*[[#{js.executeError}]]*/ 'Error executing query: {0}',
+        loginToSave: /*[[#{js.loginToSave}]]*/ 'Login to save your progress!',
+        sessionExpired: /*[[#{js.sessionExpired}]]*/ 'Progress not saved: your session has expired. Copy your query, <a href="/login">log in again</a> and run it once more.',
+        progressSaved: /*[[#{js.progressSaved}]]*/ 'Progress saved!',
+        allDone: /*[[#{js.allDone}]]*/ 'Congratulations! You have completed all tasks in this scenario!',
+        exploreMore: /*[[#{js.exploreMore}]]*/ 'Explore More Scenarios',
+        nextChallenge: /*[[#{js.nextChallenge}]]*/ 'Ready for the next challenge?',
+        taskTitle: /*[[#{js.taskTitle}]]*/ 'Task {0}: {1}',
+        nextTask: /*[[#{js.nextTask}]]*/ 'Next Task',
+        taskComplete: /*[[#{js.taskComplete}]]*/ 'Task complete!',
+        unfinishedTasks: /*[[#{js.unfinishedTasks}]]*/ 'But you still have unfinished tasks in this scenario. Go back and complete them all!',
+        queryExecuted: /*[[#{js.queryExecuted}]]*/ 'Query executed',
+        noResults: /*[[#{js.noResults}]]*/ 'No results returned',
+        geoDetected: /*[[#{js.geoDetected}]]*/ 'Geographic data detected! Switch to Map View.',
+        rowsReturned: /*[[#{js.rowsReturned}]]*/ '{0} row(s) returned in {1}ms',
+        mapAvailable: /*[[#{js.mapAvailable}]]*/ 'Map available'
+    };
+    function fmt(text, ...args) {
+        return text.replace(/\{(\d+)\}/g, (m, i) => (args[i] !== undefined ? args[i] : m));
+    }
 
     // Build task list for navigation
     const allTasks = [];
@@ -863,10 +897,10 @@
 
     // Exposure color mapping
     const EXPOSURE_COLORS = {
-        outdoor: { bg: '#4eaf47', label: 'Outdoor' },
-        indoor:  { bg: '#3b82f6', label: 'Indoor' },
-        mobile:  { bg: '#f59e0b', label: 'Mobile' },
-        unknown: { bg: '#6b7280', label: 'Unknown' }
+        outdoor: { bg: '#4eaf47', label: T.outdoor },
+        indoor:  { bg: '#3b82f6', label: T.indoor },
+        mobile:  { bg: '#f59e0b', label: T.mobile },
+        unknown: { bg: '#6b7280', label: T.unknown }
     };
 
     // Initialize CodeMirror
@@ -876,7 +910,7 @@
         lineNumbers: true,
         autofocus: true,
         lineWrapping: true,
-        placeholder: 'Write your SQL query here...'
+        placeholder: T.editorPlaceholder
     });
 
     function toggleHint() {
@@ -943,7 +977,7 @@
 
     // Build styled popup HTML
     function buildPopupContent(row, columns, nameCol) {
-        const name = row[nameCol] || 'Unknown Device';
+        const name = row[nameCol] || T.unknownDevice;
         let bodyRows = '';
 
         columns.forEach((col, i) => {
@@ -977,13 +1011,13 @@
         const legend = L.control({ position: 'bottomright' });
         legend.onAdd = function () {
             const div = L.DomUtil.create('div', 'map-legend');
-            let html = '<div class="map-legend-title">senseBox Devices</div>';
+            let html = '<div class="map-legend-title">' + T.legendTitle + '</div>';
 
             const types = [
-                { key: 'outdoor', color: '#4eaf47', label: 'Outdoor' },
-                { key: 'indoor',  color: '#3b82f6', label: 'Indoor' },
-                { key: 'mobile',  color: '#f59e0b', label: 'Mobile' },
-                { key: 'unknown', color: '#6b7280', label: 'Unknown' }
+                { key: 'outdoor', color: '#4eaf47', label: T.outdoor },
+                { key: 'indoor',  color: '#3b82f6', label: T.indoor },
+                { key: 'mobile',  color: '#f59e0b', label: T.mobile },
+                { key: 'unknown', color: '#6b7280', label: T.unknown }
             ];
 
             types.forEach(t => {
@@ -1115,13 +1149,13 @@
             <div class="row align-items-center">
                 <div class="col-auto">
                     ${cubeIconSmall}
-                    <strong>${validCount}</strong> device${validCount !== 1 ? 's' : ''} mapped
+                    ${fmt(T.devicesMapped, '<strong>' + validCount + '</strong>')}
                 </div>
                 <div class="col-auto">
-                    <i class="bi bi-table text-primary"></i> <strong>${data.length}</strong> total rows
+                    <i class="bi bi-table text-primary"></i> ${fmt(T.totalRows, '<strong>' + data.length + '</strong>')}
                 </div>
                 <div class="col-auto text-muted">
-                    <i class="bi bi-hand-index"></i> Click a marker for details
+                    <i class="bi bi-hand-index"></i> ${T.clickMarker}
                 </div>
             </div>
         `;
@@ -1167,7 +1201,7 @@
         const query = editor.getValue().trim();
 
         if (!query) {
-            alert('Please write a SQL query first!');
+            alert(T.emptyQuery);
             return;
         }
 
@@ -1192,7 +1226,7 @@
 
         } catch (error) {
             document.getElementById('loadingSpinner').classList.remove('show');
-            alert('Error executing query: ' + error.message);
+            alert(fmt(T.executeError, error.message));
         }
     }
 
@@ -1223,12 +1257,12 @@
 
                 // Build progress save message
                 if (!isLoggedIn) {
-                    extraMessage = '<br><small class="text-muted"><i class="bi bi-info-circle"></i> Login to save your progress!</small>';
+                    extraMessage = '<br><small class="text-muted"><i class="bi bi-info-circle"></i> ' + T.loginToSave + '</small>';
                 } else if (!result.submissionId) {
                     // The server no longer recognises the login (e.g. the session expired)
-                    extraMessage = '<br><small class="text-danger"><i class="bi bi-exclamation-triangle"></i> Progress not saved: your session has expired. Copy your query, <a href="/login">log in again</a> and run it once more.</small>';
+                    extraMessage = '<br><small class="text-danger"><i class="bi bi-exclamation-triangle"></i> ' + T.sessionExpired + '</small>';
                 } else {
-                    extraMessage = '<br><small class="text-success"><i class="bi bi-check-circle"></i> Progress saved!</small>';
+                    extraMessage = '<br><small class="text-success"><i class="bi bi-check-circle"></i> ' + T.progressSaved + '</small>';
                 }
 
                 // Build next task prompt
@@ -1239,10 +1273,10 @@
                         <div class="scenario-complete-prompt">
                             <div class="text-center">
                                 <div style="font-size: 2rem;">🎉</div>
-                                <strong>Congratulations! You've completed all tasks in this scenario!</strong>
+                                <strong>${T.allDone}</strong>
                                 <br>
                                 <a href="/scenarios" class="btn btn-outline-success btn-sm mt-2">
-                                    <i class="bi bi-collection"></i> Explore More Scenarios
+                                    <i class="bi bi-collection"></i> ${T.exploreMore}
                                 </a>
                             </div>
                         </div>`;
@@ -1252,11 +1286,11 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <i class="bi bi-arrow-right-circle-fill"></i>
-                                    <strong>Ready for the next challenge?</strong>
-                                    <span class="text-muted ms-1">Task ${nextTask.taskOrder}: ${nextTask.title}</span>
+                                    <strong>${T.nextChallenge}</strong>
+                                    <span class="text-muted ms-1">${fmt(T.taskTitle, nextTask.taskOrder, nextTask.title)}</span>
                                 </div>
                                 <a href="${taskUrl(nextTask.id)}" class="btn btn-success btn-sm next-task-btn">
-                                    Next Task <i class="bi bi-arrow-right"></i>
+                                    ${T.nextTask} <i class="bi bi-arrow-right"></i>
                                 </a>
                             </div>
                         </div>`;
@@ -1266,7 +1300,7 @@
                         <div class="next-task-prompt">
                             <div>
                                 <i class="bi bi-info-circle-fill text-primary"></i>
-                                <strong>Task complete!</strong> But you still have unfinished tasks in this scenario. Go back and complete them all!
+                                <strong>${T.taskComplete}</strong> ${T.unfinishedTasks}
                             </div>
                         </div>`;
                 }
@@ -1278,7 +1312,7 @@
 
         feedbackDiv.innerHTML = `
             <div class="${feedbackClass}">
-                <strong>${icon} ${result.feedback || 'Query executed'}</strong>
+                <strong>${icon} ${result.feedback || T.queryExecuted}</strong>
                 ${extraMessage}
             </div>
         `;
@@ -1298,7 +1332,7 @@
                     tableHtml += '</tr>';
                 });
             } else {
-                tableHtml += `<tr><td colspan="${result.columns.length}" class="text-center text-muted">No results returned</td></tr>`;
+                tableHtml += `<tr><td colspan="${result.columns.length}" class="text-center text-muted">${T.noResults}</td></tr>`;
             }
             tableHtml += '</tbody></table>';
             tableDiv.innerHTML = tableHtml;
@@ -1310,7 +1344,7 @@
                 currentMapData = { data: result.data, columns: result.columns };
 
                 viewToggle.style.display = 'block';
-                mapDataInfo.innerHTML = `<i class="bi bi-geo-alt text-success"></i> Geographic data detected! Switch to Map View.`;
+                mapDataInfo.innerHTML = `<i class="bi bi-geo-alt text-success"></i> ${T.geoDetected}`;
 
                 initMap();
                 populateMap(result.data, result.columns);
@@ -1323,8 +1357,8 @@
             infoDiv.innerHTML = `
                 <small>
                     <i class="bi bi-info-circle"></i>
-                    ${result.rowsReturned} row(s) returned in ${result.executionTimeMs}ms
-                    ${hasCoordinates ? ' | <i class="bi bi-geo-alt text-success"></i> Map available' : ''}
+                    ${fmt(T.rowsReturned, result.rowsReturned, result.executionTimeMs)}
+                    ${hasCoordinates ? ' | <i class="bi bi-geo-alt text-success"></i> ' + T.mapAvailable : ''}
                 </small>
             `;
         } else {

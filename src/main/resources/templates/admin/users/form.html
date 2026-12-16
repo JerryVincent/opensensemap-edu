@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,8 +29,9 @@
                 <i class="bi bi-person-circle"></i> <span sec:authentication="name">Admin</span>
             </span>
             <form th:action="@{/logout}" method="post" class="d-inline">
-                <button type="submit" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                <button type="submit" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button>
             </form>
+            <div th:replace="~{fragments/lang-switch :: lang-switch-button('btn-outline-light')}"></div>
         </div>
     </div>
 </nav>
@@ -40,9 +41,9 @@
         <!-- Sidebar -->
         <div class="col-md-2 sidebar py-3">
             <nav class="nav flex-column">
-                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
-                <a class="nav-link" href="/admin/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a>
-                <a class="nav-link active" href="/admin/users"><i class="bi bi-people"></i> Users</a>
+                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a>
+                <a class="nav-link" href="/admin/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
+                <a class="nav-link active" href="/admin/users"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a>
             </nav>
         </div>
 
@@ -52,8 +53,8 @@
             <nav aria-label="breadcrumb" class="mb-4">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/admin/dashboard">Admin</a></li>
-                    <li class="breadcrumb-item"><a href="/admin/users">Users</a></li>
-                    <li class="breadcrumb-item active" th:text="${isEdit} ? 'Edit User' : 'Create User'">Form</li>
+                    <li class="breadcrumb-item"><a href="/admin/users" th:text="#{nav.users}">Users</a></li>
+                    <li class="breadcrumb-item active" th:text="${isEdit} ? #{admin.editUser} : #{admin.createUser}">Form</li>
                 </ol>
             </nav>
 
@@ -69,7 +70,7 @@
                     <h5 class="mb-0">
                         <i class="bi bi-person-plus" th:if="${!isEdit}"></i>
                         <i class="bi bi-person-gear" th:if="${isEdit}"></i>
-                        <span th:text="${isEdit} ? 'Edit User' : 'Create New User'">User Form</span>
+                        <span th:text="${isEdit} ? #{admin.editUser} : #{admin.createNewUser}">User Form</span>
                     </h5>
                 </div>
                 <div class="card-body">
@@ -79,64 +80,64 @@
 
                         <!-- Basic Information -->
                         <div class="form-section">
-                            <h6 class="text-muted mb-3">Basic Information</h6>
+                            <h6 class="text-muted mb-3" th:text="#{admin.form.basicInfo}">Basic Information</h6>
                             
                             <div class="row mb-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Username <span class="text-danger">*</span></label>
+                                    <label class="form-label"><span th:text="#{auth.username}">Username</span> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" th:field="*{user.username}" required
-                                           placeholder="Enter username" minlength="3" maxlength="50">
-                                    <div class="form-text">3-50 characters, must be unique</div>
+                                           placeholder="Enter username" th:placeholder="#{auth.username.placeholder}" minlength="3" maxlength="50">
+                                    <div class="form-text" th:text="#{admin.uform.usernameHelp}">3-50 characters, must be unique</div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Email <span class="text-danger">*</span></label>
+                                    <label class="form-label"><span th:text="#{register.email}">Email</span> <span class="text-danger">*</span></label>
                                     <input type="email" class="form-control" th:field="*{user.email}" required
-                                           placeholder="Enter email">
+                                           placeholder="Enter email" th:placeholder="#{admin.uform.email.ph}">
                                 </div>
                             </div>
 
                             <div class="row mb-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Full Name</label>
+                                    <label class="form-label" th:text="#{register.fullName}">Full Name</label>
                                     <input type="text" class="form-control" th:field="*{user.fullName}"
-                                           placeholder="Enter full name">
+                                           placeholder="Enter full name" th:placeholder="#{admin.uform.fullName.ph}">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">
-                                        Password 
+                                        <span th:text="#{auth.password}">Password</span>
                                         <span class="text-danger" th:if="${!isEdit}">*</span>
-                                        <span class="text-muted" th:if="${isEdit}">(leave blank to keep current)</span>
+                                        <span class="text-muted" th:if="${isEdit}" th:text="#{admin.uform.keepPassword}">(leave blank to keep current)</span>
                                     </label>
                                     <input type="password" class="form-control" name="newPassword"
-                                           placeholder="Enter password" th:required="${!isEdit}" minlength="6">
-                                    <div class="form-text">Minimum 6 characters</div>
+                                           placeholder="Enter password" th:placeholder="#{auth.password.placeholder}" th:required="${!isEdit}" minlength="6">
+                                    <div class="form-text" th:text="#{register.password.placeholder}">Minimum 6 characters</div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Role & Status -->
                         <div class="form-section">
-                            <h6 class="text-muted mb-3">Role & Status</h6>
+                            <h6 class="text-muted mb-3" th:text="#{admin.uform.roleStatus}">Role &amp; Status</h6>
                             
                             <div class="row mb-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Role <span class="text-danger">*</span></label>
+                                    <label class="form-label"><span th:text="#{admin.col.role}">Role</span> <span class="text-danger">*</span></label>
                                     <select class="form-select" th:field="*{user.role}" required>
-                                        <option th:each="role : ${roles}" th:value="${role}" th:text="${role}">Role</option>
+                                        <option th:each="role : ${roles}" th:value="${role}" th:text="#{|role.${role}|}">Role</option>
                                     </select>
                                     <div class="form-text">
-                                        <strong>STUDENT:</strong> Can complete tasks and track progress<br>
-                                        <strong>TEACHER:</strong> Same as student (future: view student progress)<br>
-                                        <strong>ADMIN:</strong> Full access to all management features
+                                        <strong th:text="|#{role.STUDENT}:|">STUDENT:</strong> <span th:text="#{admin.uform.roleStudent}">Can complete tasks and track progress</span><br>
+                                        <strong th:text="|#{role.TEACHER}:|">TEACHER:</strong> <span th:text="#{admin.uform.roleTeacher}">Same as student (future: view student progress)</span><br>
+                                        <strong th:text="|#{role.ADMIN}:|">ADMIN:</strong> <span th:text="#{admin.uform.roleAdmin}">Full access to all management features</span>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Status</label>
+                                    <label class="form-label" th:text="#{admin.col.status}">Status</label>
                                     <div class="form-check form-switch mt-2">
                                         <input class="form-check-input" type="checkbox" th:field="*{user.isActive}" id="isActive">
-                                        <label class="form-check-label" for="isActive">Active</label>
+                                        <label class="form-check-label" for="isActive" th:text="#{admin.active}">Active</label>
                                     </div>
-                                    <div class="form-text">Inactive users cannot log in</div>
+                                    <div class="form-text" th:text="#{admin.uform.inactiveHelp}">Inactive users cannot log in</div>
                                 </div>
                             </div>
                         </div>
@@ -144,11 +145,11 @@
                         <!-- Buttons -->
                         <div class="d-flex justify-content-between">
                             <a href="/admin/users" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-left"></i> Cancel
+                                <i class="bi bi-arrow-left"></i> <span th:text="#{admin.cancel}">Cancel</span>
                             </a>
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-check-lg"></i> 
-                                <span th:text="${isEdit} ? 'Update User' : 'Create User'">Save</span>
+                                <span th:text="${isEdit} ? #{admin.updateUser} : #{admin.createUser}">Save</span>
                             </button>
                         </div>
                     </form>

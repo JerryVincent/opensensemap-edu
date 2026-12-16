@@ -50,6 +50,11 @@ Seven scenarios with 34 tasks, from first `SELECT` to subqueries:
 - A single `SELECT` statement per query, run on a read-only connection with a 10-second timeout.
 - At most 500 rows are displayed; checking uses the full result.
 
+### Languages
+- The interface is available in English (default) and German. The language menu in the navbar switches it; the choice is kept in a `lang` cookie for a year. A link can also set it with `?lang=de` or `?lang=en`.
+- All interface text lives in `src/main/resources/messages.properties` (English) and `messages_de.properties` (German). Every key must exist in both files.
+- Scenario and task content (titles, descriptions, hints) comes from the database and is shown as stored; it is not translated.
+
 ---
 
 ## Tech Stack

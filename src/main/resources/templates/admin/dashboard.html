@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" 
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -79,10 +79,10 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a>
+                    <a class="nav-link" href="/"><i class="bi bi-house"></i> <span th:text="#{nav.home}">Home</span></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a>
+                    <a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
                 </li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
@@ -90,17 +90,17 @@
                         <span sec:authentication="name">Admin</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post" class="d-inline">
                                 <button type="submit" class="dropdown-item">
-                                    <i class="bi bi-box-arrow-right"></i> Logout
-                                </button>
+                                    <i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button>
                             </form>
                         </li>
                     </ul>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>
@@ -112,27 +112,23 @@
         <div class="col-md-3 col-lg-2 sidebar py-3">
             <nav class="nav flex-column">
                 <a class="nav-link active" href="/admin/dashboard">
-                    <i class="bi bi-speedometer2"></i> Dashboard
-                </a>
+                    <i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a>
                 <a class="nav-link" href="/admin/scenarios">
-                    <i class="bi bi-journal-code"></i> Scenarios
-                </a>
+                    <i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
                 <a class="nav-link" href="/admin/users">
-                    <i class="bi bi-people"></i> Users
-                </a>
+                    <i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a>
                 <hr>
                 <a class="nav-link" href="/">
-                    <i class="bi bi-arrow-left"></i> Back to Site
-                </a>
+                    <i class="bi bi-arrow-left"></i> <span th:text="#{nav.backToSite}">Back to Site</span></a>
             </nav>
         </div>
 
         <!-- Main Content -->
         <div class="col-md-9 col-lg-10 py-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+                <h2><i class="bi bi-speedometer2"></i> <span th:text="#{admin.dashboard.title}">Admin Dashboard</span></h2>
                 <a th:href="@{/admin/scenarios/new}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle"></i> New Scenario
+                    <i class="bi bi-plus-circle"></i> <span th:text="#{admin.newScenario}">New Scenario</span>
                 </a>
             </div>
 
@@ -149,12 +145,12 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h6 class="card-title mb-0">Total Scenarios</h6>
+                                    <h6 class="card-title mb-0" th:text="#{admin.dashboard.totalScenarios}">Total Scenarios</h6>
                                     <h2 class="mb-0" th:text="${totalScenarios}">0</h2>
                                 </div>
                                 <i class="bi bi-journal-code stat-icon"></i>
                             </div>
-                            <small th:text="${publishedScenarios} + ' published'">0 published</small>
+                            <small th:text="#{admin.dashboard.published(${publishedScenarios})}">0 published</small>
                         </div>
                     </div>
                 </div>
@@ -163,12 +159,12 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h6 class="card-title mb-0">Total Tasks</h6>
+                                    <h6 class="card-title mb-0" th:text="#{admin.dashboard.totalTasks}">Total Tasks</h6>
                                     <h2 class="mb-0" th:text="${totalTasks}">0</h2>
                                 </div>
                                 <i class="bi bi-list-check stat-icon"></i>
                             </div>
-                            <small>Across all scenarios</small>
+                            <small th:text="#{admin.dashboard.acrossScenarios}">Across all scenarios</small>
                         </div>
                     </div>
                 </div>
@@ -177,12 +173,12 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h6 class="card-title mb-0">Students</h6>
+                                    <h6 class="card-title mb-0" th:text="#{admin.students}">Students</h6>
                                     <h2 class="mb-0" th:text="${totalStudents}">0</h2>
                                 </div>
                                 <i class="bi bi-people stat-icon"></i>
                             </div>
-                            <small>Active learners</small>
+                            <small th:text="#{admin.dashboard.activeLearners}">Active learners</small>
                         </div>
                     </div>
                 </div>
@@ -191,12 +187,12 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h6 class="card-title mb-0">Submissions</h6>
+                                    <h6 class="card-title mb-0" th:text="#{dashboard.submissions}">Submissions</h6>
                                     <h2 class="mb-0" th:text="${totalSubmissions}">0</h2>
                                 </div>
                                 <i class="bi bi-send stat-icon"></i>
                             </div>
-                            <small>Total queries submitted</small>
+                            <small th:text="#{admin.dashboard.totalQueries}">Total queries submitted</small>
                         </div>
                     </div>
                 </div>
@@ -207,19 +203,19 @@
                 <div class="col-lg-8 mb-4">
                     <div class="card content-card">
                         <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0"><i class="bi bi-journal-code"></i> Scenarios</h5>
-                            <a th:href="@{/admin/scenarios}" class="btn btn-sm btn-outline-primary">View All</a>
+                            <h5 class="mb-0"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></h5>
+                            <a th:href="@{/admin/scenarios}" class="btn btn-sm btn-outline-primary" th:text="#{dashboard.viewAll}">View All</a>
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-hover mb-0">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>Title</th>
-                                            <th>Tasks</th>
-                                            <th>Difficulty</th>
-                                            <th>Status</th>
-                                            <th>Actions</th>
+                                            <th th:text="#{admin.col.title}">Title</th>
+                                            <th th:text="#{scenarios.tasks}">Tasks</th>
+                                            <th th:text="#{admin.col.difficulty}">Difficulty</th>
+                                            <th th:text="#{admin.col.status}">Status</th>
+                                            <th th:text="#{admin.col.actions}">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -229,11 +225,11 @@
                                             <td>
                                                 <span class="badge" 
                                                       th:classappend="'difficulty-' + ${scenario.difficultyLevel}"
-                                                      th:text="${scenario.difficultyLabel}">Beginner</span>
+                                                      th:text="#{|difficulty.${scenario.difficultyLevel}|}">Beginner</span>
                                             </td>
                                             <td>
-                                                <span th:if="${scenario.isPublished}" class="badge bg-success">Published</span>
-                                                <span th:unless="${scenario.isPublished}" class="badge bg-secondary">Draft</span>
+                                                <span th:if="${scenario.isPublished}" class="badge bg-success" th:text="#{admin.published}">Published</span>
+                                                <span th:unless="${scenario.isPublished}" class="badge bg-secondary" th:text="#{admin.draft}">Draft</span>
                                             </td>
                                             <td>
                                                 <a th:href="@{/admin/scenarios/{id}/edit(id=${scenario.id})}" 
@@ -249,7 +245,7 @@
                                         <tr th:if="${#lists.isEmpty(scenarios)}">
                                             <td colspan="5" class="text-center text-muted py-4">
                                                 <i class="bi bi-inbox" style="font-size: 2rem;"></i>
-                                                <p class="mb-0 mt-2">No scenarios yet. Create your first one!</p>
+                                                <p class="mb-0 mt-2" th:text="#{admin.dashboard.noScenarios}">No scenarios yet. Create your first one!</p>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -263,8 +259,8 @@
                 <div class="col-lg-4 mb-4">
                     <div class="card content-card">
                         <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0"><i class="bi bi-people"></i> Students</h5>
-                            <a th:href="@{/admin/users}" class="btn btn-sm btn-outline-primary">View All</a>
+                            <h5 class="mb-0"><i class="bi bi-people"></i> <span th:text="#{admin.students}">Students</span></h5>
+                            <a th:href="@{/admin/users}" class="btn btn-sm btn-outline-primary" th:text="#{dashboard.viewAll}">View All</a>
                         </div>
                         <div class="card-body p-0">
                             <ul class="list-group list-group-flush">
@@ -276,12 +272,12 @@
                                         <small class="text-muted d-block ms-4" th:text="${student.email}">email</small>
                                     </div>
                                     <span class="badge bg-primary rounded-pill" 
-                                          th:text="${student.role}">STUDENT</span>
+                                          th:text="#{|role.${student.role}|}">STUDENT</span>
                                 </li>
                                 <li th:if="${#lists.isEmpty(students)}" 
                                     class="list-group-item text-center text-muted py-4">
                                     <i class="bi bi-people" style="font-size: 2rem;"></i>
-                                    <p class="mb-0 mt-2">No students registered yet</p>
+                                    <p class="mb-0 mt-2" th:text="#{admin.dashboard.noStudents}">No students registered yet</p>
                                 </li>
                             </ul>
                         </div>
@@ -292,28 +288,28 @@
             <!-- Quick Actions -->
             <div class="card content-card">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+                    <h5 class="mb-0"><i class="bi bi-lightning"></i> <span th:text="#{admin.dashboard.quickActions}">Quick Actions</span></h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-3 mb-2">
                             <a th:href="@{/admin/scenarios/new}" class="btn btn-outline-primary w-100">
-                                <i class="bi bi-plus-circle"></i> New Scenario
+                                <i class="bi bi-plus-circle"></i> <span th:text="#{admin.newScenario}">New Scenario</span>
                             </a>
                         </div>
                         <div class="col-md-3 mb-2">
                             <a th:href="@{/admin/scenarios}" class="btn btn-outline-secondary w-100">
-                                <i class="bi bi-journal-code"></i> Manage Scenarios
+                                <i class="bi bi-journal-code"></i> <span th:text="#{admin.manageScenarios}">Manage Scenarios</span>
                             </a>
                         </div>
                         <div class="col-md-3 mb-2">
                             <a th:href="@{/admin/users}" class="btn btn-outline-info w-100">
-                                <i class="bi bi-people"></i> Manage Users
+                                <i class="bi bi-people"></i> <span th:text="#{admin.manageUsers}">Manage Users</span>
                             </a>
                         </div>
                         <div class="col-md-3 mb-2">
                             <a th:href="@{/scenarios}" class="btn btn-outline-success w-100">
-                                <i class="bi bi-eye"></i> View Site
+                                <i class="bi bi-eye"></i> <span th:text="#{admin.viewSite}">View Site</span>
                             </a>
                         </div>
                     </div>

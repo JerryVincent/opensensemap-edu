@@ -1,5 +1,6 @@
 package com.opensensemap.edu.controller;
 
+import com.opensensemap.edu.config.Messages;
 import com.opensensemap.edu.model.entity.EduUser;
 import com.opensensemap.edu.model.entity.Scenario;
 import com.opensensemap.edu.model.entity.Task;
@@ -25,11 +26,14 @@ public class HomeController {
     private final TaskRepository taskRepository;
     private final EduUserRepository userRepository;
     private final QuerySubmissionRepository submissionRepository;
+    private final Messages messages;
 
     public HomeController(ScenarioRepository scenarioRepository,
                           TaskRepository taskRepository,
                           EduUserRepository userRepository,
-                          QuerySubmissionRepository submissionRepository) {
+                          QuerySubmissionRepository submissionRepository,
+                          Messages messages) {
+        this.messages = messages;
         this.scenarioRepository = scenarioRepository;
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
@@ -43,7 +47,7 @@ public class HomeController {
     public String home(Authentication authentication, Model model) {
         List<Scenario> scenarios = scenarioRepository.findByIsPublishedTrueOrderByOrderIndexAsc();
 
-        model.addAttribute("title", "OpenSenseMap Educational Tool");
+        model.addAttribute("title", messages.get("title.home"));
         model.addAttribute("scenarios", scenarios);
 
         addUserContext(authentication, model);
@@ -59,7 +63,7 @@ public class HomeController {
     public String scenariosList(Authentication authentication, Model model) {
         List<Scenario> scenarios = scenarioRepository.findByIsPublishedTrueOrderByOrderIndexAsc();
 
-        model.addAttribute("title", "Learning Scenarios");
+        model.addAttribute("title", messages.get("scenarios.title"));
         model.addAttribute("scenarios", scenarios);
 
         addUserContext(authentication, model);
@@ -141,7 +145,7 @@ public class HomeController {
      */
     @GetMapping("/playground")
     public String sqlPlayground(Authentication authentication, Model model) {
-        model.addAttribute("title", "SQL Playground");
+        model.addAttribute("title", messages.get("nav.playground"));
         addUserContext(authentication, model);
         return "playground";
     }

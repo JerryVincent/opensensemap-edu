@@ -1,5 +1,6 @@
 package com.opensensemap.edu.controller;
 
+import com.opensensemap.edu.config.Messages;
 import com.opensensemap.edu.model.entity.EduUser;
 import com.opensensemap.edu.model.entity.Scenario;
 import com.opensensemap.edu.model.entity.Task;
@@ -27,13 +28,16 @@ public class AdminController {
     private final ScenarioService scenarioService;
     private final UserService userService;
     private final QuerySubmissionRepository submissionRepository;
+    private final Messages messages;
 
     public AdminController(ScenarioService scenarioService,
                            UserService userService,
-                           QuerySubmissionRepository submissionRepository) {
+                           QuerySubmissionRepository submissionRepository,
+                           Messages messages) {
         this.scenarioService = scenarioService;
         this.userService = userService;
         this.submissionRepository = submissionRepository;
+        this.messages = messages;
     }
 
     /**
@@ -62,7 +66,7 @@ public class AdminController {
         List<EduUser> recentStudents = userService.getAllStudents();
         model.addAttribute("students", recentStudents);
 
-        model.addAttribute("title", "Admin Dashboard");
+        model.addAttribute("title", messages.get("admin.dashboard.title"));
         return "admin/dashboard";
     }
 
@@ -75,7 +79,7 @@ public class AdminController {
     public String listScenarios(Model model) {
         List<Scenario> scenarios = scenarioService.getAllScenarios();
         model.addAttribute("scenarios", scenarios);
-        model.addAttribute("title", "Manage Scenarios");
+        model.addAttribute("title", messages.get("admin.manageScenarios"));
         return "admin/scenarios/list";
     }
 
@@ -85,7 +89,7 @@ public class AdminController {
     @GetMapping("/scenarios/new")
     public String newScenarioForm(Model model) {
         model.addAttribute("scenario", new Scenario());
-        model.addAttribute("title", "Create Scenario");
+        model.addAttribute("title", messages.get("admin.createScenario"));
         model.addAttribute("isEdit", false);
         return "admin/scenarios/form";
     }
@@ -99,7 +103,7 @@ public class AdminController {
                 .orElseThrow(() -> new RuntimeException("Scenario not found"));
 
         model.addAttribute("scenario", scenario);
-        model.addAttribute("title", "Edit Scenario");
+        model.addAttribute("title", messages.get("admin.editScenario"));
         model.addAttribute("isEdit", true);
         return "admin/scenarios/form";
     }
@@ -114,7 +118,7 @@ public class AdminController {
                                Model model,
                                RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            model.addAttribute("title", scenario.getId() == null ? "Create Scenario" : "Edit Scenario");
+            model.addAttribute("title", messages.get(scenario.getId() == null ? "admin.createScenario" : "admin.editScenario"));
             model.addAttribute("isEdit", scenario.getId() != null);
             return "admin/scenarios/form";
         }
@@ -127,10 +131,10 @@ public class AdminController {
 
         if (scenario.getId() == null) {
             scenarioService.createScenario(scenario);
-            redirectAttributes.addFlashAttribute("message", "Scenario created successfully!");
+            redirectAttributes.addFlashAttribute("message", messages.get("flash.scenario.created"));
         } else {
             scenarioService.updateScenario(scenario.getId(), scenario);
-            redirectAttributes.addFlashAttribute("message", "Scenario updated successfully!");
+            redirectAttributes.addFlashAttribute("message", messages.get("flash.scenario.updated"));
         }
 
         return "redirect:/admin/scenarios";
@@ -142,7 +146,7 @@ public class AdminController {
     @PostMapping("/scenarios/{id}/delete")
     public String deleteScenario(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         scenarioService.deleteScenario(id);
-        redirectAttributes.addFlashAttribute("message", "Scenario deleted successfully!");
+        redirectAttributes.addFlashAttribute("message", messages.get("flash.scenario.deleted"));
         return "redirect:/admin/scenarios";
     }
 
@@ -152,8 +156,8 @@ public class AdminController {
     @PostMapping("/scenarios/{id}/toggle-publish")
     public String togglePublish(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         Scenario scenario = scenarioService.togglePublished(id);
-        String status = scenario.getIsPublished() ? "published" : "unpublished";
-        redirectAttributes.addFlashAttribute("message", "Scenario " + status + " successfully!");
+        redirectAttributes.addFlashAttribute("message", messages.get(scenario.getIsPublished()
+                ? "flash.scenario.published" : "flash.scenario.unpublished"));
         return "redirect:/admin/scenarios";
     }
 
@@ -171,7 +175,7 @@ public class AdminController {
 
         model.addAttribute("scenario", scenario);
         model.addAttribute("tasks", tasks);
-        model.addAttribute("title", "Tasks - " + scenario.getTitle());
+        model.addAttribute("title", messages.get("title.tasksOf", scenario.getTitle()));
         return "admin/tasks/list";
     }
 
@@ -188,7 +192,7 @@ public class AdminController {
 
         model.addAttribute("scenario", scenario);
         model.addAttribute("task", task);
-        model.addAttribute("title", "Create Task");
+        model.addAttribute("title", messages.get("admin.createTask"));
         model.addAttribute("isEdit", false);
         return "admin/tasks/form";
     }
@@ -208,7 +212,7 @@ public class AdminController {
 
         model.addAttribute("scenario", scenario);
         model.addAttribute("task", task);
-        model.addAttribute("title", "Edit Task");
+        model.addAttribute("title", messages.get("admin.editTask"));
         model.addAttribute("isEdit", true);
         return "admin/tasks/form";
     }
@@ -229,7 +233,7 @@ public class AdminController {
 
         if (result.hasErrors()) {
             model.addAttribute("scenario", scenario);
-            model.addAttribute("title", task.getId() == null ? "Create Task" : "Edit Task");
+            model.addAttribute("title", messages.get(task.getId() == null ? "admin.createTask" : "admin.editTask"));
             model.addAttribute("isEdit", task.getId() != null);
             return "admin/tasks/form";
         }
@@ -245,10 +249,10 @@ public class AdminController {
 
         if (task.getId() == null) {
             scenarioService.createTask(task, scenarioId);
-            redirectAttributes.addFlashAttribute("message", "Task created successfully!");
+            redirectAttributes.addFlashAttribute("message", messages.get("flash.task.created"));
         } else {
             scenarioService.updateTask(task.getId(), task);
-            redirectAttributes.addFlashAttribute("message", "Task updated successfully!");
+            redirectAttributes.addFlashAttribute("message", messages.get("flash.task.updated"));
         }
 
         return "redirect:/admin/scenarios/" + scenarioId + "/tasks";
@@ -262,7 +266,7 @@ public class AdminController {
                              @PathVariable Long taskId,
                              RedirectAttributes redirectAttributes) {
         scenarioService.deleteTask(taskId);
-        redirectAttributes.addFlashAttribute("message", "Task deleted successfully!");
+        redirectAttributes.addFlashAttribute("message", messages.get("flash.task.deleted"));
         return "redirect:/admin/scenarios/" + scenarioId + "/tasks";
     }
 
@@ -284,7 +288,7 @@ public class AdminController {
         model.addAttribute("studentCount", studentCount);
         model.addAttribute("teacherCount", teacherCount);
         model.addAttribute("adminCount", adminCount);
-        model.addAttribute("title", "Manage Users");
+        model.addAttribute("title", messages.get("admin.manageUsers"));
         return "admin/users/list";
     }
 
@@ -295,7 +299,7 @@ public class AdminController {
     public String newUserForm(Model model) {
         model.addAttribute("user", new EduUser());
         model.addAttribute("roles", EduUser.Role.values());
-        model.addAttribute("title", "Create User");
+        model.addAttribute("title", messages.get("admin.createUser"));
         model.addAttribute("isEdit", false);
         return "admin/users/form";
     }
@@ -309,7 +313,7 @@ public class AdminController {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         model.addAttribute("user", user);
         model.addAttribute("roles", EduUser.Role.values());
-        model.addAttribute("title", "Edit User");
+        model.addAttribute("title", messages.get("admin.editUser"));
         model.addAttribute("isEdit", true);
         return "admin/users/form";
     }
@@ -327,19 +331,19 @@ public class AdminController {
                 // Update existing user
                 userService.updateUser(user.getId(), user.getUsername(), user.getEmail(), 
                                        user.getFullName(), user.getRole(), user.getIsActive(), newPassword);
-                redirectAttributes.addFlashAttribute("message", "User updated successfully!");
+                redirectAttributes.addFlashAttribute("message", messages.get("flash.user.updated"));
             } else {
                 // Create new user
                 if (newPassword == null || newPassword.trim().isEmpty()) {
-                    redirectAttributes.addFlashAttribute("error", "Password is required for new users");
+                    redirectAttributes.addFlashAttribute("error", messages.get("flash.user.passwordRequired"));
                     return "redirect:/admin/users/new";
                 }
                 userService.createUser(user.getUsername(), user.getEmail(), newPassword, 
                                        user.getFullName(), user.getRole());
-                redirectAttributes.addFlashAttribute("message", "User created successfully!");
+                redirectAttributes.addFlashAttribute("message", messages.get("flash.user.created"));
             }
         } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", messages.get(e.getMessage()));
             if (isEdit) {
                 return "redirect:/admin/users/" + user.getId() + "/edit";
             }
@@ -354,7 +358,7 @@ public class AdminController {
     @PostMapping("/users/{id}/toggle-active")
     public String toggleUserActive(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         userService.toggleUserActive(id);
-        redirectAttributes.addFlashAttribute("message", "User status updated!");
+        redirectAttributes.addFlashAttribute("message", messages.get("flash.user.statusUpdated"));
         return "redirect:/admin/users";
     }
 
@@ -365,9 +369,9 @@ public class AdminController {
     public String deleteUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             userService.deleteUser(id);
-            redirectAttributes.addFlashAttribute("message", "User deleted successfully!");
+            redirectAttributes.addFlashAttribute("message", messages.get("flash.user.deleted"));
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Cannot delete user: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error", messages.get("flash.user.deleteFailed", e.getMessage()));
         }
         return "redirect:/admin/users";
     }

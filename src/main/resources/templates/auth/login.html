@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -61,11 +61,14 @@
     </style>
 </head>
 <body>
+    <div class="position-fixed top-0 end-0 p-3">
+        <div th:replace="~{fragments/lang-switch :: lang-switch-button('btn-light')}"></div>
+    </div>
     <div class="login-card">
         <div class="login-header">
             <i class="bi bi-cloud-sun"></i>
             <h3 class="mb-0">OpenSenseMap Edu</h3>
-            <p class="mb-0 mt-2 opacity-75">Learn SQL with Real Environmental Data</p>
+            <p class="mb-0 mt-2 opacity-75" th:text="#{footer.tagline}">Learn SQL with Real Environmental Data</p>
         </div>
         <div class="login-body">
             <!-- Error Alert -->
@@ -82,45 +85,45 @@
 
             <form th:action="@{/login}" method="post">
                 <div class="mb-3">
-                    <label for="username" class="form-label">Username</label>
+                    <label for="username" class="form-label" th:text="#{auth.username}">Username</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
                         <input type="text" class="form-control" id="username" name="username" 
-                               placeholder="Enter your username" required autofocus>
+                               placeholder="Enter your username" th:placeholder="#{auth.username.placeholder}" required autofocus>
                     </div>
                 </div>
                 
                 <div class="mb-4">
-                    <label for="password" class="form-label">Password</label>
+                    <label for="password" class="form-label" th:text="#{auth.password}">Password</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
                         <input type="password" class="form-control" id="password" name="password" 
-                               placeholder="Enter your password" required>
+                               placeholder="Enter your password" th:placeholder="#{auth.password.placeholder}" required>
                     </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-login w-100 mb-3">
-                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                    <i class="bi bi-box-arrow-in-right"></i> <span th:text="#{auth.signIn}">Sign In</span>
                 </button>
             </form>
 
             <div class="text-center">
-                <p class="mb-2">Don't have an account?</p>
+                <p class="mb-2" th:text="#{auth.noAccount}">Don't have an account?</p>
                 <a th:href="@{/register}" class="btn btn-outline-secondary">
-                    <i class="bi bi-person-plus"></i> Register
+                    <i class="bi bi-person-plus"></i> <span th:text="#{auth.register}">Register</span>
                 </a>
             </div>
 
             <hr class="my-4">
 
             <div class="text-center text-muted small">
-                <p class="mb-1"><strong>Demo Accounts:</strong></p>
-                <p class="mb-0">Student: student / student123</p>
+                <p class="mb-1"><strong th:text="#{auth.demoAccounts}">Demo Accounts:</strong></p>
+                <p class="mb-0"><span th:text="#{auth.demoStudent}">Student</span>: student / student123</p>
             </div>
 
             <div class="text-center mt-4">
                 <a th:href="@{/}" class="text-muted">
-                    <i class="bi bi-arrow-left"></i> Back to Home
+                    <i class="bi bi-arrow-left"></i> <span th:text="#{auth.backHome}">Back to Home</span>
                 </a>
             </div>
         </div>

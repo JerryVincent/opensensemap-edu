@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" 
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,9 +28,10 @@
         <a class="navbar-brand" href="/"><i class="bi bi-cloud-sun"></i> OpenSenseMap Edu</a>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a></li>
-                <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> <span th:text="#{nav.home}">Home</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>
@@ -46,7 +47,7 @@
             </div>
             <div class="text-end">
                 <div class="display-4" th:text="${progress.completionPercentage} + '%'">0%</div>
-                <small>Complete</small>
+                <small th:text="#{progress.complete}">Complete</small>
             </div>
         </div>
         <div class="progress mt-3" style="height: 10px;">
@@ -62,7 +63,7 @@
             <!-- Tasks List -->
             <div class="card content-card">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0"><i class="bi bi-list-check"></i> Tasks</h5>
+                    <h5 class="mb-0"><i class="bi bi-list-check"></i> <span th:text="#{scenarios.tasks}">Tasks</span></h5>
                 </div>
                 <div class="card-body p-0">
                     <div th:each="task, iterStat : ${tasks}" 
@@ -73,10 +74,10 @@
                             <small class="text-muted" th:text="${#strings.abbreviate(task.description, 80)}">Description...</small>
                         </div>
                         <div class="text-end">
-                            <span class="badge bg-warning text-dark me-2" th:text="${task.points} + ' pts'">10 pts</span>
+                            <span class="badge bg-warning text-dark me-2" th:text="#{common.points(${task.points})}">10 pts</span>
                             <a th:href="@{/scenarios/{sId}/task/{tId}(sId=${scenario.id}, tId=${task.id})}" 
                                class="btn btn-sm btn-primary">
-                                <i class="bi bi-play-fill"></i> Start
+                                <i class="bi bi-play-fill"></i> <span th:text="#{common.start}">Start</span>
                             </a>
                         </div>
                     </div>
@@ -89,19 +90,19 @@
             <div class="card content-card mb-4">
                 <div class="card-body text-center">
                     <h3 th:text="${progress.score}">0</h3>
-                    <p class="text-muted mb-0">Points Earned</p>
+                    <p class="text-muted mb-0" th:text="#{progress.pointsEarned}">Points Earned</p>
                 </div>
             </div>
 
             <div class="card content-card mb-4">
                 <div class="card-body text-center">
                     <h3 th:text="${progress.tasksCompleted} + ' / ' + ${progress.totalTasks}">0 / 0</h3>
-                    <p class="text-muted mb-0">Tasks Completed</p>
+                    <p class="text-muted mb-0" th:text="#{dashboard.tasksCompleted}">Tasks Completed</p>
                 </div>
             </div>
 
             <a th:href="@{/dashboard}" class="btn btn-outline-secondary w-100">
-                <i class="bi bi-arrow-left"></i> Back to Dashboard
+                <i class="bi bi-arrow-left"></i> <span th:text="#{common.backToDashboard}">Back to Dashboard</span>
             </a>
         </div>
     </div>

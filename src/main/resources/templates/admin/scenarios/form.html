@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" 
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,9 +32,10 @@
                         <i class="bi bi-person-circle"></i> <span sec:authentication="name">Admin</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Logout</button></form></li>
+                        <li><form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button></form></li>
                     </ul>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>
@@ -45,11 +46,11 @@
         <!-- Sidebar -->
         <div class="col-md-3 col-lg-2 sidebar py-3">
             <nav class="nav flex-column">
-                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
-                <a class="nav-link active" href="/admin/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a>
-                <a class="nav-link" href="/admin/users"><i class="bi bi-people"></i> Users</a>
+                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a>
+                <a class="nav-link active" href="/admin/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
+                <a class="nav-link" href="/admin/users"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a>
                 <hr>
-                <a class="nav-link" href="/"><i class="bi bi-arrow-left"></i> Back to Site</a>
+                <a class="nav-link" href="/"><i class="bi bi-arrow-left"></i> <span th:text="#{nav.backToSite}">Back to Site</span></a>
             </nav>
         </div>
 
@@ -58,10 +59,10 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2>
                     <i th:class="${isEdit} ? 'bi bi-pencil' : 'bi bi-plus-circle'"></i>
-                    <span th:text="${isEdit} ? 'Edit Scenario' : 'Create Scenario'">Scenario Form</span>
+                    <span th:text="${isEdit} ? #{admin.editScenario} : #{admin.createScenario}">Scenario Form</span>
                 </h2>
                 <a th:href="@{/admin/scenarios}" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Back to List
+                    <i class="bi bi-arrow-left"></i> <span th:text="#{admin.backToList}">Back to List</span>
                 </a>
             </div>
 
@@ -72,78 +73,79 @@
 
                         <!-- Basic Information -->
                         <div class="form-section">
-                            <h5><i class="bi bi-info-circle"></i> Basic Information</h5>
+                            <h5><i class="bi bi-info-circle"></i> <span th:text="#{admin.form.basicInfo}">Basic Information</span></h5>
                             
                             <div class="row">
                                 <div class="col-md-8 mb-3">
-                                    <label for="title" class="form-label">Title *</label>
+                                    <label for="title" class="form-label"><span th:text="#{admin.col.title}">Title</span> *</label>
                                     <input type="text" th:field="*{title}" class="form-control" id="title" 
-                                           placeholder="e.g., Air Quality Detective" required>
+                                           placeholder="e.g., Air Quality Detective" th:placeholder="#{admin.sform.title.ph}" required>
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label for="icon" class="form-label">Icon</label>
+                                    <label for="icon" class="form-label" th:text="#{admin.sform.icon}">Icon</label>
                                     <div class="input-group">
                                         <span class="input-group-text"><i class="bi bi-emoji-smile"></i></span>
                                         <input type="text" th:field="*{icon}" class="form-control" id="icon" 
-                                               placeholder="e.g., 🌍 or bi-thermometer">
+                                               placeholder="e.g., 🌍 or bi-thermometer" th:placeholder="#{admin.sform.icon.ph}">
                                     </div>
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="description" class="form-label">Short Description *</label>
+                                <label for="description" class="form-label"><span th:text="#{admin.sform.description}">Short Description</span> *</label>
                                 <textarea th:field="*{description}" class="form-control" id="description" rows="2" 
-                                          placeholder="Brief description shown on scenario cards" required></textarea>
+                                          placeholder="Brief description shown on scenario cards" th:placeholder="#{admin.sform.description.ph}" required></textarea>
                             </div>
 
                             <div class="mb-3">
-                                <label for="role" class="form-label">Student Role</label>
+                                <label for="role" class="form-label" th:text="#{admin.sform.role}">Student Role</label>
                                 <input type="text" th:field="*{role}" class="form-control" id="role" 
-                                       placeholder="e.g., Environmental Analyst, City Planner">
-                                <small class="text-muted">The role students will assume in this scenario</small>
+                                       placeholder="e.g., Environmental Analyst, City Planner" th:placeholder="#{admin.sform.role.ph}">
+                                <small class="text-muted" th:text="#{admin.sform.role.help}">The role students will assume in this scenario</small>
                             </div>
                         </div>
 
                         <!-- Story Context -->
                         <div class="form-section">
-                            <h5><i class="bi bi-book"></i> Story Context</h5>
+                            <h5><i class="bi bi-book"></i> <span th:text="#{admin.sform.story}">Story Context</span></h5>
                             
                             <div class="mb-3">
-                                <label for="storyContext" class="form-label">Story/Background</label>
+                                <label for="storyContext" class="form-label" th:text="#{admin.sform.storyLabel}">Story/Background</label>
                                 <textarea th:field="*{storyContext}" class="form-control" id="storyContext" rows="4"
-                                          placeholder="Provide the narrative context for this scenario. What is the situation? What problem needs to be solved?"></textarea>
+                                          placeholder="Provide the narrative context for this scenario. What is the situation? What problem needs to be solved?" th:placeholder="#{admin.sform.story.ph}"></textarea>
                             </div>
 
                             <div class="mb-3">
-                                <label for="learningObjectivesText" class="form-label">Learning Objectives</label>
+                                <label for="learningObjectivesText" class="form-label" th:text="#{admin.sform.objectives}">Learning Objectives</label>
                                 <textarea name="learningObjectivesText" class="form-control" id="learningObjectivesText" rows="3"
                                           placeholder="One objective per line:
 - Understand SELECT statements
 - Learn to filter with WHERE
 - Master JOIN operations"
+                                          th:placeholder="#{admin.sform.objectives.ph}"
                                           th:text="${scenario.learningObjectives != null ? #strings.arrayJoin(scenario.learningObjectives, '&#10;') : ''}"></textarea>
-                                <small class="text-muted">Enter one learning objective per line</small>
+                                <small class="text-muted" th:text="#{admin.sform.objectives.help}">Enter one learning objective per line</small>
                             </div>
                         </div>
 
                         <!-- Difficulty & Time -->
                         <div class="form-section">
-                            <h5><i class="bi bi-sliders"></i> Difficulty & Duration</h5>
+                            <h5><i class="bi bi-sliders"></i> <span th:text="#{admin.sform.difficultyDuration}">Difficulty &amp; Duration</span></h5>
                             
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="difficultyLevel" class="form-label">Difficulty Level *</label>
+                                    <label for="difficultyLevel" class="form-label"><span th:text="#{admin.sform.difficultyLevel}">Difficulty Level</span> *</label>
                                     <select th:field="*{difficultyLevel}" class="form-select" id="difficultyLevel" required>
-                                        <option value="">Select difficulty...</option>
-                                        <option value="1">1 - Beginner</option>
-                                        <option value="2">2 - Intermediate</option>
-                                        <option value="3">3 - Advanced</option>
-                                        <option value="4">4 - Expert</option>
-                                        <option value="5">5 - Master</option>
+                                        <option value="" th:text="#{admin.sform.selectDifficulty}">Select difficulty...</option>
+                                        <option value="1" th:text="|1 - #{difficulty.1}|">1 - Beginner</option>
+                                        <option value="2" th:text="|2 - #{difficulty.2}|">2 - Intermediate</option>
+                                        <option value="3" th:text="|3 - #{difficulty.3}|">3 - Advanced</option>
+                                        <option value="4" th:text="|4 - #{difficulty.4}|">4 - Expert</option>
+                                        <option value="5" th:text="|5 - #{difficulty.5}|">5 - Master</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="estimatedTimeMinutes" class="form-label">Estimated Time (minutes)</label>
+                                    <label for="estimatedTimeMinutes" class="form-label" th:text="#{admin.sform.time}">Estimated Time (minutes)</label>
                                     <input type="number" th:field="*{estimatedTimeMinutes}" class="form-control" 
                                            id="estimatedTimeMinutes" min="5" max="300" placeholder="30">
                                 </div>
@@ -152,21 +154,21 @@
 
                         <!-- Publishing Settings -->
                         <div class="form-section">
-                            <h5><i class="bi bi-gear"></i> Publishing Settings</h5>
+                            <h5><i class="bi bi-gear"></i> <span th:text="#{admin.sform.publishing}">Publishing Settings</span></h5>
                             
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="orderIndex" class="form-label">Display Order</label>
+                                    <label for="orderIndex" class="form-label" th:text="#{admin.sform.order}">Display Order</label>
                                     <input type="number" th:field="*{orderIndex}" class="form-control" 
                                            id="orderIndex" min="1" placeholder="1">
-                                    <small class="text-muted">Lower numbers appear first</small>
+                                    <small class="text-muted" th:text="#{admin.sform.order.help}">Lower numbers appear first</small>
                                 </div>
                                 <div class="col-md-6 mb-3 d-flex align-items-end">
                                     <div class="form-check form-switch">
                                         <input type="checkbox" th:field="*{isPublished}" class="form-check-input" 
                                                id="isPublished" role="switch">
                                         <label class="form-check-label" for="isPublished">
-                                            <strong>Published</strong> - Make visible to students
+                                            <strong th:text="#{admin.published}">Published</strong> - <span th:text="#{admin.sform.publishedHelp}">Make visible to students</span>
                                         </label>
                                     </div>
                                 </div>
@@ -176,14 +178,14 @@
                         <!-- Form Actions -->
                         <div class="d-flex justify-content-between pt-3 border-top">
                             <a th:href="@{/admin/scenarios}" class="btn btn-outline-secondary">
-                                <i class="bi bi-x-circle"></i> Cancel
+                                <i class="bi bi-x-circle"></i> <span th:text="#{admin.cancel}">Cancel</span>
                             </a>
                             <div>
                                 <button type="submit" name="saveAndContinue" class="btn btn-outline-primary me-2">
-                                    <i class="bi bi-save"></i> Save
+                                    <i class="bi bi-save"></i> <span th:text="#{admin.save}">Save</span>
                                 </button>
                                 <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-check-circle"></i> Save & Close
+                                    <i class="bi bi-check-circle"></i> <span th:text="#{admin.saveClose}">Save &amp; Close</span>
                                 </button>
                             </div>
                         </div>
@@ -194,13 +196,13 @@
             <!-- Tip Card -->
             <div class="card content-card mt-4 bg-light">
                 <div class="card-body">
-                    <h6><i class="bi bi-lightbulb text-warning"></i> Tips for Creating Engaging Scenarios</h6>
+                    <h6><i class="bi bi-lightbulb text-warning"></i> <span th:text="#{admin.sform.tips}">Tips for Creating Engaging Scenarios</span></h6>
                     <ul class="mb-0 small">
-                        <li>Give students a clear role and mission they can identify with</li>
-                        <li>Start with easier tasks and gradually increase complexity</li>
-                        <li>Use real-world examples from environmental monitoring</li>
-                        <li>Include a mix of SQL concepts (SELECT, WHERE, JOIN, GROUP BY, etc.)</li>
-                        <li>Add a compelling story context to make learning more engaging</li>
+                        <li th:text="#{admin.sform.tip1}">Give students a clear role and mission they can identify with</li>
+                        <li th:text="#{admin.sform.tip2}">Start with easier tasks and gradually increase complexity</li>
+                        <li th:text="#{admin.sform.tip3}">Use real-world examples from environmental monitoring</li>
+                        <li th:text="#{admin.sform.tip4}">Include a mix of SQL concepts (SELECT, WHERE, JOIN, GROUP BY, etc.)</li>
+                        <li th:text="#{admin.sform.tip5}">Add a compelling story context to make learning more engaging</li>
                     </ul>
                 </div>
             </div>

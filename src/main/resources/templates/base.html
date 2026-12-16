@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" 
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -109,24 +109,20 @@
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
                     <a class="nav-link" href="/">
-                        <i class="bi bi-house"></i> Home
-                    </a>
+                        <i class="bi bi-house"></i> <span th:text="#{nav.home}">Home</span></a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="/scenarios">
-                        <i class="bi bi-journal-code"></i> Scenarios
-                    </a>
+                        <i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="/playground">
-                        <i class="bi bi-laptop"></i> SQL Playground
-                    </a>
+                        <i class="bi bi-laptop"></i> <span th:text="#{nav.playground}">SQL Playground</span></a>
                 </li>
                 <!-- Show when NOT authenticated -->
                 <li class="nav-item" sec:authorize="!isAuthenticated()">
                     <a class="nav-link" href="/login">
-                        <i class="bi bi-box-arrow-in-right"></i> Login
-                    </a>
+                        <i class="bi bi-box-arrow-in-right"></i> <span th:text="#{nav.login}">Login</span></a>
                 </li>
                 <!-- Show when authenticated -->
                 <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
@@ -135,18 +131,18 @@
                         <span sec:authentication="name">User</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> My Dashboard</a></li>
-                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> Admin Panel</a></li>
+                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.myDashboard}">My Dashboard</span></a></li>
+                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> <span th:text="#{nav.adminPanel}">Admin Panel</span></a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post" class="d-inline">
                                 <button type="submit" class="dropdown-item">
-                                    <i class="bi bi-box-arrow-right"></i> Logout
-                                </button>
+                                    <i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button>
                             </form>
                         </li>
                     </ul>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>

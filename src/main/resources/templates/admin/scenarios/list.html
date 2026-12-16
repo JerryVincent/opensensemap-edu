@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" 
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,11 +35,12 @@
                         <i class="bi bi-person-circle"></i> <span sec:authentication="name">Admin</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Logout</button></form></li>
+                        <li><form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button></form></li>
                     </ul>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>
@@ -50,20 +51,20 @@
         <!-- Sidebar -->
         <div class="col-md-3 col-lg-2 sidebar py-3">
             <nav class="nav flex-column">
-                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
-                <a class="nav-link active" href="/admin/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a>
-                <a class="nav-link" href="/admin/users"><i class="bi bi-people"></i> Users</a>
+                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a>
+                <a class="nav-link active" href="/admin/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
+                <a class="nav-link" href="/admin/users"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a>
                 <hr>
-                <a class="nav-link" href="/"><i class="bi bi-arrow-left"></i> Back to Site</a>
+                <a class="nav-link" href="/"><i class="bi bi-arrow-left"></i> <span th:text="#{nav.backToSite}">Back to Site</span></a>
             </nav>
         </div>
 
         <!-- Main Content -->
         <div class="col-md-9 col-lg-10 py-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2><i class="bi bi-journal-code"></i> Manage Scenarios</h2>
+                <h2><i class="bi bi-journal-code"></i> <span th:text="#{admin.manageScenarios}">Manage Scenarios</span></h2>
                 <a th:href="@{/admin/scenarios/new}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle"></i> New Scenario
+                    <i class="bi bi-plus-circle"></i> <span th:text="#{admin.newScenario}">New Scenario</span>
                 </a>
             </div>
 
@@ -81,13 +82,13 @@
                             <thead class="table-light">
                                 <tr>
                                     <th>#</th>
-                                    <th>Title</th>
-                                    <th>Role</th>
-                                    <th>Tasks</th>
-                                    <th>Difficulty</th>
-                                    <th>Time</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
+                                    <th th:text="#{admin.col.title}">Title</th>
+                                    <th th:text="#{admin.col.role}">Role</th>
+                                    <th th:text="#{scenarios.tasks}">Tasks</th>
+                                    <th th:text="#{admin.col.difficulty}">Difficulty</th>
+                                    <th th:text="#{admin.col.time}">Time</th>
+                                    <th th:text="#{admin.col.status}">Status</th>
+                                    <th th:text="#{admin.col.actions}">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -98,45 +99,45 @@
                                         <small class="text-muted d-block" 
                                                th:text="${#strings.abbreviate(scenario.description, 50)}">Description...</small>
                                     </td>
-                                    <td th:text="${scenario.role} ?: 'N/A'">Role</td>
+                                    <td th:text="${scenario.role} ?: #{admin.na}">Role</td>
                                     <td>
                                         <span class="badge bg-secondary" th:text="${scenario.totalTasks}">0</span>
                                     </td>
                                     <td>
                                         <span class="badge text-white" 
                                               th:classappend="'difficulty-' + ${scenario.difficultyLevel}"
-                                              th:text="${scenario.difficultyLabel}">Beginner</span>
+                                              th:text="#{|difficulty.${scenario.difficultyLevel}|}">Beginner</span>
                                     </td>
-                                    <td th:text="${scenario.estimatedTimeMinutes != null ? scenario.estimatedTimeMinutes + ' min' : '-'}">30 min</td>
+                                    <td th:text="${scenario.estimatedTimeMinutes != null} ? #{common.minutes(${scenario.estimatedTimeMinutes})} : '-'">30 min</td>
                                     <td>
                                         <span th:if="${scenario.isPublished}" class="badge bg-success">
-                                            <i class="bi bi-check-circle"></i> Published
+                                            <i class="bi bi-check-circle"></i> <span th:text="#{admin.published}">Published</span>
                                         </span>
                                         <span th:unless="${scenario.isPublished}" class="badge bg-secondary">
-                                            <i class="bi bi-pencil"></i> Draft
+                                            <i class="bi bi-pencil"></i> <span th:text="#{admin.draft}">Draft</span>
                                         </span>
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm">
                                             <a th:href="@{/admin/scenarios/{id}/edit(id=${scenario.id})}" 
-                                               class="btn btn-outline-primary" title="Edit">
+                                               class="btn btn-outline-primary" title="Edit" th:title="#{admin.edit}">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
                                             <a th:href="@{/admin/scenarios/{id}/tasks(id=${scenario.id})}" 
-                                               class="btn btn-outline-secondary" title="Manage Tasks">
+                                               class="btn btn-outline-secondary" title="Manage Tasks" th:title="#{admin.manageTasks}">
                                                 <i class="bi bi-list-task"></i>
                                             </a>
                                             <form th:action="@{/admin/scenarios/{id}/toggle-publish(id=${scenario.id})}" 
                                                   method="post" class="d-inline">
                                                 <button type="submit" class="btn btn-outline-success" 
-                                                        th:title="${scenario.isPublished} ? 'Unpublish' : 'Publish'">
+                                                        th:title="${scenario.isPublished} ? #{admin.unpublish} : #{admin.publish}">
                                                     <i th:class="${scenario.isPublished} ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
                                                 </button>
                                             </form>
                                             <button type="button" class="btn btn-outline-danger" 
                                                     data-bs-toggle="modal" 
                                                     th:data-bs-target="'#deleteModal' + ${scenario.id}" 
-                                                    title="Delete">
+                                                    title="Delete" th:title="#{admin.delete}">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
@@ -146,17 +147,17 @@
                                             <div class="modal-dialog">
                                                 <div class="modal-content">
                                                     <div class="modal-header">
-                                                        <h5 class="modal-title">Confirm Delete</h5>
+                                                        <h5 class="modal-title" th:text="#{admin.confirmDelete}">Confirm Delete</h5>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                                     </div>
                                                     <div class="modal-body">
-                                                        <p>Are you sure you want to delete "<strong th:text="${scenario.title}">Scenario</strong>"?</p>
-                                                        <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> This will also delete all associated tasks!</p>
+                                                        <p th:text="#{admin.confirmDeleteText(${scenario.title})}">Are you sure you want to delete "Scenario"?</p>
+                                                        <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> <span th:text="#{admin.deleteTasksWarning}">This will also delete all associated tasks!</span></p>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" th:text="#{admin.cancel}">Cancel</button>
                                                         <form th:action="@{/admin/scenarios/{id}/delete(id=${scenario.id})}" method="post" class="d-inline">
-                                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                                            <button type="submit" class="btn btn-danger" th:text="#{admin.delete}">Delete</button>
                                                         </form>
                                                     </div>
                                                 </div>
@@ -167,9 +168,9 @@
                                 <tr th:if="${#lists.isEmpty(scenarios)}">
                                     <td colspan="8" class="text-center text-muted py-5">
                                         <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                                        <p class="mb-2 mt-3">No scenarios yet</p>
+                                        <p class="mb-2 mt-3" th:text="#{admin.noScenarios}">No scenarios yet</p>
                                         <a th:href="@{/admin/scenarios/new}" class="btn btn-primary">
-                                            <i class="bi bi-plus-circle"></i> Create First Scenario
+                                            <i class="bi bi-plus-circle"></i> <span th:text="#{admin.createFirstScenario}">Create First Scenario</span>
                                         </a>
                                     </td>
                                 </tr>

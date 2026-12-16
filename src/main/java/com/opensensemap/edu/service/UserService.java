@@ -46,10 +46,10 @@ public class UserService {
     public EduUser registerUser(String username, String email, String password, String fullName) {
         // Check if username or email already exists
         if (userRepository.existsByUsername(username)) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new IllegalArgumentException("error.username.exists");
         }
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new IllegalArgumentException("error.email.exists");
         }
 
         EduUser user = new EduUser();
@@ -210,10 +210,10 @@ public class UserService {
     public EduUser createUser(String username, String email, String password, String fullName, EduUser.Role role) {
         // Check if username or email already exists
         if (userRepository.existsByUsername(username)) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new IllegalArgumentException("error.username.exists");
         }
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new IllegalArgumentException("error.email.exists");
         }
 
         EduUser user = new EduUser();
@@ -234,19 +234,19 @@ public class UserService {
     public EduUser updateUser(Long id, String username, String email, String fullName, 
                               EduUser.Role role, Boolean isActive, String newPassword) {
         EduUser user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new IllegalArgumentException("error.user.notFound"));
 
         // Check if username is taken by another user
         userRepository.findByUsername(username).ifPresent(existingUser -> {
             if (!existingUser.getId().equals(id)) {
-                throw new IllegalArgumentException("Username already exists");
+                throw new IllegalArgumentException("error.username.exists");
             }
         });
 
         // Check if email is taken by another user
         userRepository.findByEmail(email).ifPresent(existingUser -> {
             if (!existingUser.getId().equals(id)) {
-                throw new IllegalArgumentException("Email already exists");
+                throw new IllegalArgumentException("error.email.exists");
             }
         });
 
@@ -270,7 +270,7 @@ public class UserService {
     @Transactional
     public void toggleUserActive(Long id) {
         EduUser user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new IllegalArgumentException("error.user.notFound"));
         user.setIsActive(!user.getIsActive());
         userRepository.save(user);
     }
@@ -281,7 +281,7 @@ public class UserService {
     @Transactional
     public void deleteUser(Long id) {
         EduUser user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new IllegalArgumentException("error.user.notFound"));
         
         // Delete user's submissions
         submissionRepository.deleteByUserId(id);

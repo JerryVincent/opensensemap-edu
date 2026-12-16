@@ -1,5 +1,6 @@
 package com.opensensemap.edu.controller;
 
+import com.opensensemap.edu.config.Messages;
 import com.opensensemap.edu.model.entity.EduUser;
 import com.opensensemap.edu.model.entity.Scenario;
 import com.opensensemap.edu.model.entity.UserProgress;
@@ -26,10 +27,13 @@ public class StudentDashboardController {
     private final UserService userService;
     private final ScenarioService scenarioService;
     private final QuerySubmissionRepository submissionRepository;
+    private final Messages messages;
 
     public StudentDashboardController(UserService userService,
                                        ScenarioService scenarioService,
-                                       QuerySubmissionRepository submissionRepository) {
+                                       QuerySubmissionRepository submissionRepository,
+                                       Messages messages) {
+        this.messages = messages;
         this.userService = userService;
         this.scenarioService = scenarioService;
         this.submissionRepository = submissionRepository;
@@ -67,7 +71,7 @@ public class StudentDashboardController {
         model.addAttribute("inProgressScenarios", inProgressScenarios);
         model.addAttribute("completedScenarios", completedScenarios);
         model.addAttribute("availableScenarios", availableScenarios);
-        model.addAttribute("title", "My Dashboard");
+        model.addAttribute("title", messages.get("nav.myDashboard"));
 
         return "student/dashboard";
     }
@@ -98,7 +102,7 @@ public class StudentDashboardController {
         model.addAttribute("progress", progress);
         model.addAttribute("tasks", tasks);
         model.addAttribute("submissions", submissions);
-        model.addAttribute("title", scenario.getTitle() + " - Progress");
+        model.addAttribute("title", messages.get("title.progressOf", scenario.getTitle()));
 
         return "student/scenario-progress";
     }
@@ -116,7 +120,7 @@ public class StudentDashboardController {
 
         model.addAttribute("user", user);
         model.addAttribute("submissions", submissions);
-        model.addAttribute("title", "Submission History");
+        model.addAttribute("title", messages.get("history.title"));
 
         return "student/history";
     }

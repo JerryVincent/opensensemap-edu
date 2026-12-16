@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SQL Playground - OpenSenseMap Edu</title>
+    <title th:text="#{nav.playground} + ' - OpenSenseMap Edu'">SQL Playground - OpenSenseMap Edu</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
@@ -270,30 +270,31 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="/"><i class="bi bi-house"></i> Home</a>
+                    <a class="nav-link" href="/"><i class="bi bi-house"></i> <span th:text="#{nav.home}">Home</span></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a>
+                    <a class="nav-link" href="/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link active" href="/playground"><i class="bi bi-terminal"></i> SQL Playground</a>
+                    <a class="nav-link active" href="/playground"><i class="bi bi-terminal"></i> <span th:text="#{nav.playground}">SQL Playground</span></a>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
             <ul class="navbar-nav">
                 <li class="nav-item" sec:authorize="!isAuthenticated()">
-                    <a class="nav-link" href="/login"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+                    <a class="nav-link" href="/login"><i class="bi bi-box-arrow-in-right"></i> <span th:text="#{nav.login}">Login</span></a>
                 </li>
                 <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
                     <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
                         <i class="bi bi-person-circle"></i> <span sec:authentication="name">User</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> My Dashboard</a></li>
-                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> Admin Panel</a></li>
+                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.myDashboard}">My Dashboard</span></a></li>
+                        <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-gear"></i> <span th:text="#{nav.adminPanel}">Admin Panel</span></a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post">
-                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button>
                             </form>
                         </li>
                     </ul>
@@ -308,12 +309,12 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <h2><i class="bi bi-terminal"></i> SQL Playground</h2>
-                <p class="mb-0">Practice SQL queries freely on the OpenSenseMap database</p>
+                <h2><i class="bi bi-terminal"></i> <span th:text="#{nav.playground}">SQL Playground</span></h2>
+                <p class="mb-0" th:text="#{play.subtitle}">Practice SQL queries freely on the OpenSenseMap database</p>
             </div>
             <div>
                 <span class="badge bg-light text-dark" style="font-size: 1rem;">
-                    <i class="bi bi-database"></i> Live Database
+                    <i class="bi bi-database"></i> <span th:text="#{play.liveDb}">Live Database</span>
                 </span>
             </div>
         </div>
@@ -325,8 +326,8 @@
     <!-- ER Diagram - Full Width Collapsible -->
     <div class="card mb-4" style="border: 2px solid #3b82f6; border-radius: 12px; overflow: hidden;">
         <div class="card-header bg-white d-flex justify-content-between align-items-center" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#erDiagramBody" aria-expanded="true">
-            <h5 class="mb-0"><i class="bi bi-diagram-3 text-primary"></i> Database Schema (ER Diagram)</h5>
-            <span class="text-muted small"><i class="bi bi-chevron-down" id="erChevron"></i> Click to toggle</span>
+            <h5 class="mb-0"><i class="bi bi-diagram-3 text-primary"></i> <span th:text="#{schema.title}">Database Schema (ER Diagram)</span></h5>
+            <span class="text-muted small"><i class="bi bi-chevron-down" id="erChevron"></i> <span th:text="#{play.toggle}">Click to toggle</span></span>
         </div>
         <div class="collapse show" id="erDiagramBody">
             <div class="card-body p-3" style="background: #fafbfc;">
@@ -348,9 +349,9 @@
                         <line x1="35" y1="92" x2="285" y2="92" stroke="#e5e7eb" stroke-width="1"/>
                         <text x="35" y="112" fill="#1f2937" font-size="13" font-family="monospace">name</text>
                         <text x="35" y="132" fill="#1f2937" font-size="13" font-family="monospace">exposure</text>
-                        <text x="140" y="132" fill="#9ca3af" font-size="11" font-family="system-ui">outdoor / indoor / mobile</text>
+                        <text x="140" y="132" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.exposureValues}">outdoor / indoor / mobile</text>
                         <text x="35" y="152" fill="#1f2937" font-size="13" font-family="monospace">status</text>
-                        <text x="140" y="152" fill="#9ca3af" font-size="11" font-family="system-ui">active / inactive / old</text>
+                        <text x="140" y="152" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.statusValues}">active / inactive / old</text>
                         <text x="35" y="172" fill="#1f2937" font-size="13" font-family="monospace">latitude</text>
                         <text x="35" y="192" fill="#1f2937" font-size="13" font-family="monospace">longitude</text>
                         <text x="35" y="212" fill="#1f2937" font-size="13" font-family="monospace">model</text>
@@ -370,9 +371,9 @@
                         <line x1="425" y1="92" x2="655" y2="92" stroke="#e5e7eb" stroke-width="1"/>
                         <text x="425" y="112" fill="#1f2937" font-size="13" font-family="monospace"><tspan font-weight="700" fill="#e67e22">FK</tspan>  device_id</text>
                         <text x="425" y="136" fill="#1f2937" font-size="13" font-family="monospace">title</text>
-                        <text x="485" y="136" fill="#9ca3af" font-size="11" font-family="system-ui">e.g. "Temperatur"</text>
+                        <text x="485" y="136" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.egTitle}">e.g. "Temperatur"</text>
                         <text x="425" y="158" fill="#1f2937" font-size="13" font-family="monospace">unit</text>
-                        <text x="485" y="158" fill="#9ca3af" font-size="11" font-family="system-ui">e.g. "°C", "µg/m³"</text>
+                        <text x="485" y="158" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.egUnit}">e.g. "°C", "µg/m³"</text>
                         <text x="425" y="180" fill="#1f2937" font-size="13" font-family="monospace">sensor_type</text>
                         <text x="425" y="202" fill="#1f2937" font-size="13" font-family="monospace">icon</text>
                     </g>
@@ -388,9 +389,9 @@
                         <line x1="425" y1="370" x2="655" y2="370" stroke="#e5e7eb" stroke-width="1"/>
                         <text x="425" y="392" fill="#1f2937" font-size="13" font-family="monospace"><tspan font-weight="700" fill="#e67e22">FK</tspan>  sensor_id</text>
                         <text x="425" y="416" fill="#1f2937" font-size="13" font-family="monospace">value</text>
-                        <text x="495" y="416" fill="#9ca3af" font-size="11" font-family="system-ui">the sensor reading</text>
+                        <text x="495" y="416" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.value}">the sensor reading</text>
                         <text x="425" y="440" fill="#1f2937" font-size="13" font-family="monospace">time</text>
-                        <text x="495" y="440" fill="#9ca3af" font-size="11" font-family="system-ui">when it was measured</text>
+                        <text x="495" y="440" fill="#9ca3af" font-size="11" font-family="system-ui" th:text="#{schema.time}">when it was measured</text>
                     </g>
 
                     <!-- ============ RELATIONSHIP: device → sensor ============ -->
@@ -410,7 +411,7 @@
                     <!-- ============ JOIN HINTS ============ -->
                     <g filter="url(#shadow)">
                         <rect x="20" y="330" width="280" height="95" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-                        <text x="35" y="356" fill="#475569" font-size="13" font-weight="700" font-family="system-ui">How to JOIN tables:</text>
+                        <text x="35" y="356" fill="#475569" font-size="13" font-weight="700" font-family="system-ui" th:text="#{schema.howToJoin}">How to JOIN tables:</text>
                         <text x="35" y="380" fill="#1f2937" font-size="12.5" font-family="monospace">sensor.device_id = device.id</text>
                         <text x="35" y="404" fill="#1f2937" font-size="12.5" font-family="monospace">measurement.sensor_id = sensor.id</text>
                     </g>
@@ -418,43 +419,43 @@
                     <!-- ============ LEGEND ============ -->
                     <g filter="url(#shadow)">
                         <rect x="720" y="25" width="220" height="145" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
-                        <text x="740" y="50" fill="#374151" font-size="14" font-weight="700" font-family="system-ui">Legend</text>
+                        <text x="740" y="50" fill="#374151" font-size="14" font-weight="700" font-family="system-ui" th:text="#{schema.legend}">Legend</text>
                         <line x1="740" y1="58" x2="920" y2="58" stroke="#e5e7eb" stroke-width="1"/>
 
                         <text x="740" y="82" font-size="13" font-family="monospace"><tspan font-weight="700" fill="#3b82f6">PK</tspan></text>
-                        <text x="785" y="82" fill="#4b5563" font-size="12.5" font-family="system-ui">= Primary Key (unique ID)</text>
+                        <text x="785" y="82" fill="#4b5563" font-size="12.5" font-family="system-ui" th:text="#{schema.pk}">= Primary Key (unique ID)</text>
 
                         <text x="740" y="106" font-size="13" font-family="monospace"><tspan font-weight="700" fill="#e67e22">FK</tspan></text>
-                        <text x="785" y="106" fill="#4b5563" font-size="12.5" font-family="system-ui">= Foreign Key (link)</text>
+                        <text x="785" y="106" fill="#4b5563" font-size="12.5" font-family="system-ui" th:text="#{schema.fk}">= Foreign Key (link)</text>
 
                         <text x="740" y="130" font-size="13" font-family="system-ui"><tspan fill="#e67e22" font-weight="700">1 : N</tspan></text>
-                        <text x="785" y="130" fill="#4b5563" font-size="12.5" font-family="system-ui">= One-to-Many</text>
+                        <text x="785" y="130" fill="#4b5563" font-size="12.5" font-family="system-ui" th:text="#{schema.oneToMany}">= One-to-Many</text>
 
                         <line x1="740" y1="148" x2="762" y2="148" stroke="#e67e22" stroke-width="2.5"/>
                         <polygon points="762,144 772,148 762,152" fill="#e67e22"/>
-                        <text x="785" y="153" fill="#4b5563" font-size="12.5" font-family="system-ui">= Relationship</text>
+                        <text x="785" y="153" fill="#4b5563" font-size="12.5" font-family="system-ui" th:text="#{schema.relationship}">= Relationship</text>
                     </g>
 
                     <!-- ============ VIEWS SECTION ============ -->
                     <g filter="url(#shadow)">
                         <rect x="720" y="205" width="220" height="300" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" stroke-dasharray="6,3"/>
-                        <text x="740" y="233" fill="#16a34a" font-size="14" font-weight="700" font-family="system-ui">Available Views</text>
-                        <text x="740" y="252" fill="#6b7280" font-size="11" font-family="system-ui">(pre-built queries you can use)</text>
+                        <text x="740" y="233" fill="#16a34a" font-size="14" font-weight="700" font-family="system-ui" th:text="#{schema.views}">Available Views</text>
+                        <text x="740" y="252" fill="#6b7280" font-size="11" font-family="system-ui" th:text="#{schema.viewsSub}">(pre-built queries you can use)</text>
 
                         <rect x="740" y="268" width="180" height="30" rx="6" fill="#dcfce7"/>
                         <text x="752" y="289" fill="#166534" font-size="12.5" font-weight="600" font-family="monospace">view_devices</text>
-                        <text x="740" y="314" fill="#4b5563" font-size="11.5" font-family="system-ui">Active devices with sensor</text>
-                        <text x="740" y="330" fill="#4b5563" font-size="11.5" font-family="system-ui">count and location</text>
+                        <text x="740" y="314" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewDevices1}">Active devices with sensor</text>
+                        <text x="740" y="330" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewDevices2}">count and location</text>
 
                         <rect x="740" y="345" width="180" height="30" rx="6" fill="#dcfce7"/>
                         <text x="752" y="366" fill="#166534" font-size="12.5" font-weight="600" font-family="monospace">view_sensors</text>
-                        <text x="740" y="391" fill="#4b5563" font-size="11.5" font-family="system-ui">Sensors joined with device</text>
-                        <text x="740" y="407" fill="#4b5563" font-size="11.5" font-family="system-ui">info and location</text>
+                        <text x="740" y="391" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewSensors1}">Sensors joined with device</text>
+                        <text x="740" y="407" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewSensors2}">info and location</text>
 
                         <rect x="740" y="422" width="180" height="30" rx="6" fill="#dcfce7"/>
                         <text x="752" y="443" fill="#166534" font-size="12" font-weight="600" font-family="monospace">view_recent_measurements</text>
-                        <text x="740" y="468" fill="#4b5563" font-size="11.5" font-family="system-ui">Last 24h readings with</text>
-                        <text x="740" y="484" fill="#4b5563" font-size="11.5" font-family="system-ui">sensor and device info</text>
+                        <text x="740" y="468" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewRecent1}">Last 24h readings with</text>
+                        <text x="740" y="484" fill="#4b5563" font-size="11.5" font-family="system-ui" th:text="#{schema.viewRecent2}">sensor and device info</text>
                     </g>
                 </svg>
             </div>
@@ -466,25 +467,25 @@
         <div class="col-lg-8">
             <!-- SQL Editor -->
             <div class="sql-editor-container">
-                <h5><i class="bi bi-code-slash"></i> Write Your SQL Query</h5>
-                <p class="text-muted small">Experiment with any SELECT query. Press Ctrl+Enter to execute.</p>
+                <h5><i class="bi bi-code-slash"></i> <span th:text="#{play.write}">Write Your SQL Query</span></h5>
+                <p class="text-muted small" th:text="#{play.writeSub}">Experiment with any SELECT query. Press Ctrl+Enter to execute.</p>
 
                 <textarea id="sqlEditor" placeholder="SELECT * FROM device LIMIT 10;"></textarea>
 
                 <div class="d-flex justify-content-between align-items-center mt-3">
                     <div>
                         <button class="btn btn-execute me-2" onclick="executeQuery()">
-                            <i class="bi bi-play-fill"></i> Run Query
+                            <i class="bi bi-play-fill"></i> <span th:text="#{play.run}">Run Query</span>
                         </button>
                         <button class="btn btn-outline-secondary" onclick="clearEditor()">
-                            <i class="bi bi-x-circle"></i> Clear
+                            <i class="bi bi-x-circle"></i> <span th:text="#{work.clear}">Clear</span>
                         </button>
                     </div>
                     <div class="loading-spinner" id="loadingSpinner">
                         <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
+                            <span class="visually-hidden" th:text="#{work.loading}">Loading...</span>
                         </div>
-                        <span class="ms-2">Executing...</span>
+                        <span class="ms-2" th:text="#{work.executing}">Executing...</span>
                     </div>
                 </div>
             </div>
@@ -496,10 +497,10 @@
                 <!-- View Toggle Buttons -->
                 <div id="viewToggle" class="mt-3" style="display: none;">
                     <button class="btn btn-outline-danger btn-sm view-toggle-btn active" id="tableViewBtn" onclick="showTableView()">
-                        <i class="bi bi-table"></i> Table View
+                        <i class="bi bi-table"></i> <span th:text="#{work.tableView}">Table View</span>
                     </button>
                     <button class="btn btn-outline-danger btn-sm view-toggle-btn" id="mapViewBtn" onclick="showMapView()">
-                        <i class="bi bi-geo-alt"></i> Map View
+                        <i class="bi bi-geo-alt"></i> <span th:text="#{work.mapView}">Map View</span>
                     </button>
                     <span id="mapDataInfo" class="text-muted ms-2 small"></span>
                 </div>
@@ -515,7 +516,7 @@
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="#4eaf47" style="vertical-align: -3px; margin-right: 4px;">
                         <path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18-.21 0-.41-.06-.57-.18l-7.9-4.44A.991.991 0 013 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18.21 0 .41.06.57.18l7.9 4.44c.32.17.53.5.53.88v9z"/>
                     </svg>
-                    senseBox Geographic Distribution
+                    <span th:text="#{work.mapTitle}">senseBox Geographic Distribution</span>
                 </h5>
                 <div id="resultsMap"></div>
                 <div class="map-stats" id="mapStats"></div>
@@ -527,7 +528,7 @@
             <!-- Example Queries -->
             <div class="card mb-3">
                 <div class="card-header bg-white">
-                    <h6 class="mb-0"><i class="bi bi-lightbulb"></i> Example Queries</h6>
+                    <h6 class="mb-0"><i class="bi bi-lightbulb"></i> <span th:text="#{play.examples}">Example Queries</span></h6>
                 </div>
                 <div class="card-body">
                     <div class="example-query" onclick="loadExample(1)">
@@ -551,13 +552,13 @@
             <!-- Tips Card -->
             <div class="card bg-light">
                 <div class="card-body">
-                    <h6><i class="bi bi-info-circle"></i> Tips</h6>
+                    <h6><i class="bi bi-info-circle"></i> <span th:text="#{play.tips}">Tips</span></h6>
                     <ul class="small mb-0">
-                        <li>Use <code>LIMIT</code> to control result size</li>
-                        <li>Click example queries to load them</li>
-                        <li>Results with coordinates show map option</li>
-                        <li>Press <strong>Ctrl+Enter</strong> to run</li>
-                        <li>Only SELECT queries are allowed</li>
+                        <li th:utext="#{play.tip1}">Use <code>LIMIT</code> to control result size</li>
+                        <li th:text="#{play.tip2}">Click example queries to load them</li>
+                        <li th:text="#{play.tip3}">Results with coordinates show map option</li>
+                        <li th:utext="#{play.tip4}">Press <strong>Ctrl+Enter</strong> to run</li>
+                        <li th:text="#{play.tip5}">Only SELECT queries are allowed</li>
                     </ul>
                 </div>
             </div>
@@ -572,6 +573,31 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
 
+<script th:inline="javascript">
+    // Translated UI text (from messages*.properties); {0}, {1} are filled in by fmt()
+    const T = {
+        outdoor: /*[[#{map.outdoor}]]*/ 'Outdoor',
+        indoor: /*[[#{map.indoor}]]*/ 'Indoor',
+        mobile: /*[[#{map.mobile}]]*/ 'Mobile',
+        unknown: /*[[#{map.unknown}]]*/ 'Unknown',
+        unknownDevice: /*[[#{map.unknownDevice}]]*/ 'Unknown Device',
+        legendTitle: /*[[#{map.legendTitle}]]*/ 'senseBox Devices',
+        devicesMapped: /*[[#{map.devicesMapped}]]*/ '{0} devices mapped',
+        totalRows: /*[[#{map.totalRows}]]*/ '{0} total rows',
+        clickMarker: /*[[#{map.clickMarker}]]*/ 'Click a marker for details',
+        emptyQuery: /*[[#{js.emptyQuery}]]*/ 'Please write a SQL query first!',
+        executeError: /*[[#{js.executeError}]]*/ 'Error executing query: {0}',
+        querySuccess: /*[[#{js.querySuccess}]]*/ 'Query executed successfully!',
+        queryFailed: /*[[#{js.queryFailed}]]*/ 'Query failed',
+        noResults: /*[[#{js.noResultsShort}]]*/ 'No results',
+        geoDetected: /*[[#{js.geoDetectedShort}]]*/ 'Geographic data detected!',
+        rowsIn: /*[[#{js.rowsIn}]]*/ '{0} row(s) in {1}ms',
+        mapAvailable: /*[[#{js.mapAvailable}]]*/ 'Map available'
+    };
+    function fmt(text, ...args) {
+        return text.replace(/\{(\d+)\}/g, (m, i) => (args[i] !== undefined ? args[i] : m));
+    }
+</script>
 <script>
     // Map variables
     let map = null;
@@ -664,7 +690,7 @@
     }
 
     function buildPopupContent(row, columns, nameCol) {
-        const name = row[nameCol] || 'Unknown Device';
+        const name = row[nameCol] || T.unknownDevice;
         let bodyRows = '';
         columns.forEach((col, i) => {
             if (row[i] !== null && row[i] !== '' && i !== nameCol) {
@@ -689,12 +715,12 @@
         const legend = L.control({ position: 'bottomright' });
         legend.onAdd = function () {
             const div = L.DomUtil.create('div', 'map-legend');
-            let html = '<div class="map-legend-title">senseBox Devices</div>';
+            let html = '<div class="map-legend-title">' + T.legendTitle + '</div>';
             const types = [
-                { key: 'outdoor', color: '#4eaf47', label: 'Outdoor' },
-                { key: 'indoor',  color: '#3b82f6', label: 'Indoor' },
-                { key: 'mobile',  color: '#f59e0b', label: 'Mobile' },
-                { key: 'unknown', color: '#6b7280', label: 'Unknown' }
+                { key: 'outdoor', color: '#4eaf47', label: T.outdoor },
+                { key: 'indoor',  color: '#3b82f6', label: T.indoor },
+                { key: 'mobile',  color: '#f59e0b', label: T.mobile },
+                { key: 'unknown', color: '#6b7280', label: T.unknown }
             ];
             types.forEach(t => {
                 const count = exposureCounts[t.key] || 0;
@@ -797,9 +823,9 @@
 
         document.getElementById('mapStats').innerHTML = `
             <div class="row align-items-center">
-                <div class="col-auto">${cubeIcon} <strong>${validCount}</strong> device${validCount !== 1 ? 's' : ''} mapped</div>
-                <div class="col-auto"><i class="bi bi-table text-primary"></i> <strong>${data.length}</strong> total rows</div>
-                <div class="col-auto text-muted"><i class="bi bi-hand-index"></i> Click a marker for details</div>
+                <div class="col-auto">${cubeIcon} ${fmt(T.devicesMapped, '<strong>' + validCount + '</strong>')}</div>
+                <div class="col-auto"><i class="bi bi-table text-primary"></i> ${fmt(T.totalRows, '<strong>' + data.length + '</strong>')}</div>
+                <div class="col-auto text-muted"><i class="bi bi-hand-index"></i> ${T.clickMarker}</div>
             </div>
         `;
         return validCount;
@@ -841,7 +867,7 @@
         const query = editor.getValue().trim();
 
         if (!query) {
-            alert('Please write a SQL query first!');
+            alert(T.emptyQuery);
             return;
         }
 
@@ -865,7 +891,7 @@
 
         } catch (error) {
             document.getElementById('loadingSpinner').classList.remove('show');
-            alert('Error executing query: ' + error.message);
+            alert(fmt(T.executeError, error.message));
         }
     }
 
@@ -887,7 +913,7 @@
         // Feedback
         let feedbackClass = result.success ? 'feedback-success' : 'feedback-error';
         let icon = result.success ? '✓' : '✗';
-        let message = result.success ? 'Query executed successfully!' : (result.feedback || 'Query failed');
+        let message = result.success ? T.querySuccess : (result.feedback || T.queryFailed);
 
         feedbackDiv.innerHTML = `<div class="${feedbackClass}"><strong>${icon} ${message}</strong></div>`;
 
@@ -905,7 +931,7 @@
                     tableHtml += '</tr>';
                 });
             } else {
-                tableHtml += `<tr><td colspan="${result.columns.length}" class="text-center text-muted">No results</td></tr>`;
+                tableHtml += `<tr><td colspan="${result.columns.length}" class="text-center text-muted">${T.noResults}</td></tr>`;
             }
 
             tableHtml += '</tbody></table>';
@@ -916,7 +942,7 @@
             if (coordInfo.hasCoords && result.data && result.data.length > 0) {
                 hasCoordinates = true;
                 viewToggle.style.display = 'block';
-                mapDataInfo.innerHTML = '<i class="bi bi-geo-alt text-success"></i> Geographic data detected!';
+                mapDataInfo.innerHTML = '<i class="bi bi-geo-alt text-success"></i> ' + T.geoDetected;
                 initMap();
                 populateMap(result.data, result.columns);
             } else {
@@ -924,7 +950,7 @@
                 mapDataInfo.innerHTML = '';
             }
 
-            infoDiv.innerHTML = `<small><i class="bi bi-info-circle"></i> ${result.rowsReturned} row(s) in ${result.executionTimeMs}ms${hasCoordinates ? ' | <i class="bi bi-geo-alt text-success"></i> Map available' : ''}</small>`;
+            infoDiv.innerHTML = `<small><i class="bi bi-info-circle"></i> ${fmt(T.rowsIn, result.rowsReturned, result.executionTimeMs)}${hasCoordinates ? ' | <i class="bi bi-geo-alt text-success"></i> ' + T.mapAvailable : ''}</small>`;
         } else {
             tableDiv.innerHTML = '';
             infoDiv.innerHTML = '';

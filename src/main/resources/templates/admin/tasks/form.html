@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" 
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,9 +35,10 @@
                         <i class="bi bi-person-circle"></i> <span sec:authentication="name">Admin</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Logout</button></form></li>
+                        <li><form th:action="@{/logout}" method="post"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> <span th:text="#{nav.logout}">Logout</span></button></form></li>
                     </ul>
                 </li>
+                <li th:replace="~{fragments/lang-switch :: lang-switch}"></li>
             </ul>
         </div>
     </div>
@@ -48,11 +49,11 @@
         <!-- Sidebar -->
         <div class="col-md-3 col-lg-2 sidebar py-3">
             <nav class="nav flex-column">
-                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
-                <a class="nav-link active" href="/admin/scenarios"><i class="bi bi-journal-code"></i> Scenarios</a>
-                <a class="nav-link" href="/admin/users"><i class="bi bi-people"></i> Users</a>
+                <a class="nav-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a>
+                <a class="nav-link active" href="/admin/scenarios"><i class="bi bi-journal-code"></i> <span th:text="#{nav.scenarios}">Scenarios</span></a>
+                <a class="nav-link" href="/admin/users"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a>
                 <hr>
-                <a class="nav-link" href="/"><i class="bi bi-arrow-left"></i> Back to Site</a>
+                <a class="nav-link" href="/"><i class="bi bi-arrow-left"></i> <span th:text="#{nav.backToSite}">Back to Site</span></a>
             </nav>
         </div>
 
@@ -61,19 +62,19 @@
             <!-- Breadcrumb -->
             <nav aria-label="breadcrumb" class="mb-3">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="/admin/scenarios">Scenarios</a></li>
+                    <li class="breadcrumb-item"><a href="/admin/scenarios" th:text="#{nav.scenarios}">Scenarios</a></li>
                     <li class="breadcrumb-item"><a th:href="@{/admin/scenarios/{id}/tasks(id=${scenario.id})}" th:text="${scenario.title}">Scenario</a></li>
-                    <li class="breadcrumb-item active" th:text="${isEdit} ? 'Edit Task' : 'New Task'">Task</li>
+                    <li class="breadcrumb-item active" th:text="${isEdit} ? #{admin.editTask} : #{admin.newTask}">Task</li>
                 </ol>
             </nav>
 
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2>
                     <i th:class="${isEdit} ? 'bi bi-pencil' : 'bi bi-plus-circle'"></i>
-                    <span th:text="${isEdit} ? 'Edit Task' : 'Create Task'">Task Form</span>
+                    <span th:text="${isEdit} ? #{admin.editTask} : #{admin.createTask}">Task Form</span>
                 </h2>
                 <a th:href="@{/admin/scenarios/{id}/tasks(id=${scenario.id})}" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Back to Tasks
+                    <i class="bi bi-arrow-left"></i> <span th:text="#{admin.backToTasks}">Back to Tasks</span>
                 </a>
             </div>
 
@@ -85,91 +86,91 @@
 
                         <!-- Basic Information -->
                         <div class="form-section">
-                            <h5><i class="bi bi-info-circle"></i> Task Information</h5>
+                            <h5><i class="bi bi-info-circle"></i> <span th:text="#{admin.tform.info}">Task Information</span></h5>
                             
                             <div class="row">
                                 <div class="col-md-2 mb-3">
-                                    <label for="taskOrder" class="form-label">Order #</label>
+                                    <label for="taskOrder" class="form-label" th:text="#{admin.tform.order}">Order #</label>
                                     <input type="number" th:field="*{taskOrder}" class="form-control" 
                                            id="taskOrder" min="1" placeholder="1">
                                 </div>
                                 <div class="col-md-8 mb-3">
-                                    <label for="title" class="form-label">Task Title *</label>
+                                    <label for="title" class="form-label"><span th:text="#{admin.tform.title}">Task Title</span> *</label>
                                     <input type="text" th:field="*{title}" class="form-control" id="title" 
-                                           placeholder="e.g., Find All Active Sensors" required>
+                                           placeholder="e.g., Find All Active Sensors" th:placeholder="#{admin.tform.title.ph}" required>
                                 </div>
                                 <div class="col-md-2 mb-3">
-                                    <label for="points" class="form-label">Points</label>
+                                    <label for="points" class="form-label" th:text="#{admin.tform.points}">Points</label>
                                     <input type="number" th:field="*{points}" class="form-control" 
                                            id="points" min="1" max="100" placeholder="10">
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="description" class="form-label">Task Description *</label>
+                                <label for="description" class="form-label"><span th:text="#{admin.tform.description}">Task Description</span> *</label>
                                 <textarea th:field="*{description}" class="form-control" id="description" rows="3" 
-                                          placeholder="Describe what the student needs to accomplish. Be specific about what data they need to retrieve." required></textarea>
+                                          placeholder="Describe what the student needs to accomplish. Be specific about what data they need to retrieve." th:placeholder="#{admin.tform.description.ph}" required></textarea>
                             </div>
 
                             <div class="mb-3">
-                                <label for="sqlConceptsText" class="form-label">SQL Concepts (comma-separated)</label>
+                                <label for="sqlConceptsText" class="form-label" th:text="#{admin.tform.concepts}">SQL Concepts (comma-separated)</label>
                                 <input type="text" name="sqlConceptsText" class="form-control" id="sqlConceptsText" 
                                        placeholder="SELECT, WHERE, ORDER BY, JOIN"
                                        th:value="${task.sqlConcepts != null ? #strings.arrayJoin(task.sqlConcepts, ', ') : ''}">
-                                <small class="text-muted">Enter SQL concepts covered by this task, separated by commas</small>
+                                <small class="text-muted" th:text="#{admin.tform.concepts.help}">Enter SQL concepts covered by this task, separated by commas</small>
                             </div>
                         </div>
 
                         <!-- Expected Result -->
                         <div class="form-section">
-                            <h5><i class="bi bi-target"></i> Expected Result</h5>
+                            <h5><i class="bi bi-target"></i> <span th:text="#{work.expected}">Expected Result</span></h5>
                             
                             <div class="mb-3">
-                                <label for="expectedResultDescription" class="form-label">Expected Result Description</label>
+                                <label for="expectedResultDescription" class="form-label" th:text="#{admin.tform.expected}">Expected Result Description</label>
                                 <textarea th:field="*{expectedResultDescription}" class="form-control" 
                                           id="expectedResultDescription" rows="2"
-                                          placeholder="Describe what the correct result should look like (e.g., 'A list of 5 sensors showing device name and temperature')"></textarea>
+                                          placeholder="Describe what the correct result should look like (e.g., 'A list of 5 sensors showing device name and temperature')" th:placeholder="#{admin.tform.expected.ph}"></textarea>
                             </div>
                         </div>
 
                         <!-- SQL Solutions -->
                         <div class="form-section">
-                            <h5><i class="bi bi-code-square"></i> SQL Solutions</h5>
+                            <h5><i class="bi bi-code-square"></i> <span th:text="#{admin.tform.solutions}">SQL Solutions</span></h5>
                             
                             <div class="mb-3">
-                                <label for="sampleSolution" class="form-label">Sample Solution</label>
+                                <label for="sampleSolution" class="form-label" th:text="#{admin.tform.sample}">Sample Solution</label>
                                 <textarea th:field="*{sampleSolution}" class="form-control" id="sampleSolution"
                                           placeholder="SELECT device_name, value FROM view_measurements WHERE sensor_type = 'temperature' LIMIT 5;"></textarea>
-                                <small class="text-muted">The example solution that will be shown to teachers/admins</small>
+                                <small class="text-muted" th:text="#{admin.tform.sample.help}">The example solution that will be shown to teachers/admins</small>
                             </div>
 
                             <div class="mb-3">
-                                <label for="validationQuery" class="form-label">Validation Query (optional)</label>
+                                <label for="validationQuery" class="form-label" th:text="#{admin.tform.validation}">Validation Query (optional)</label>
                                 <textarea th:field="*{validationQuery}" class="form-control" id="validationQuery"
-                                          placeholder="Query to validate student's answer (advanced feature)"></textarea>
-                                <small class="text-muted">SQL to check if student's answer is correct (leave blank for manual validation)</small>
+                                          placeholder="Query to validate student's answer (advanced feature)" th:placeholder="#{admin.tform.validation.ph}"></textarea>
+                                <small class="text-muted" th:text="#{admin.tform.validation.help}">SQL to check if student's answer is correct (leave blank for manual validation)</small>
                             </div>
                         </div>
 
                         <!-- Help & Hints -->
                         <div class="form-section">
-                            <h5><i class="bi bi-lightbulb"></i> Help & Hints</h5>
+                            <h5><i class="bi bi-lightbulb"></i> <span th:text="#{admin.tform.help}">Help &amp; Hints</span></h5>
                             
                             <div class="mb-3">
-                                <label for="hint" class="form-label">Hint</label>
+                                <label for="hint" class="form-label" th:text="#{admin.tform.hint}">Hint</label>
                                 <textarea th:field="*{hint}" class="form-control" id="hint" rows="2"
-                                          placeholder="Provide a helpful hint students can reveal if they're stuck"></textarea>
+                                          placeholder="Provide a helpful hint students can reveal if they're stuck" th:placeholder="#{admin.tform.hint.ph}"></textarea>
                             </div>
                         </div>
 
                         <!-- Form Actions -->
                         <div class="d-flex justify-content-between pt-3 border-top">
                             <a th:href="@{/admin/scenarios/{id}/tasks(id=${scenario.id})}" class="btn btn-outline-secondary">
-                                <i class="bi bi-x-circle"></i> Cancel
+                                <i class="bi bi-x-circle"></i> <span th:text="#{admin.cancel}">Cancel</span>
                             </a>
                             <div>
                                 <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-check-circle"></i> Save Task
+                                    <i class="bi bi-check-circle"></i> <span th:text="#{admin.tform.save}">Save Task</span>
                                 </button>
                             </div>
                         </div>
@@ -180,13 +181,13 @@
             <!-- Available Database Views -->
             <div class="card content-card mt-4 bg-light">
                 <div class="card-body">
-                    <h6><i class="bi bi-database text-primary"></i> Available Database Views</h6>
-                    <p class="small text-muted mb-2">Students can query these views:</p>
+                    <h6><i class="bi bi-database text-primary"></i> <span th:text="#{admin.tform.views}">Available Database Views</span></h6>
+                    <p class="small text-muted mb-2" th:text="#{admin.tform.viewsSub}">Students can query these views:</p>
                     <ul class="small mb-0">
-                        <li><code>view_devices</code> - All sensor devices (id, name, location, exposure, status, created_at)</li>
-                        <li><code>view_sensors</code> - All sensors with their device info (sensor_id, device_id, sensor_type, unit)</li>
-                        <li><code>view_measurements</code> - All measurements with device and sensor info (value, timestamp, device_name, sensor_type)</li>
-                        <li><code>view_latest_measurements</code> - Most recent measurement per sensor</li>
+                        <li><code>view_devices</code> - <span th:text="#{admin.tform.view1}">All sensor devices (id, name, location, exposure, status, created_at)</span></li>
+                        <li><code>view_sensors</code> - <span th:text="#{admin.tform.view2}">All sensors with their device info (sensor_id, device_id, sensor_type, unit)</span></li>
+                        <li><code>view_measurements</code> - <span th:text="#{admin.tform.view3}">All measurements with device and sensor info (value, timestamp, device_name, sensor_type)</span></li>
+                        <li><code>view_latest_measurements</code> - <span th:text="#{admin.tform.view4}">Most recent measurement per sensor</span></li>
                     </ul>
                 </div>
             </div>
@@ -194,20 +195,20 @@
             <!-- Task Examples -->
             <div class="card content-card mt-3 bg-light">
                 <div class="card-body">
-                    <h6><i class="bi bi-lightbulb text-warning"></i> Example Tasks</h6>
+                    <h6><i class="bi bi-lightbulb text-warning"></i> <span th:text="#{admin.tform.examples}">Example Tasks</span></h6>
                     <div class="row">
                         <div class="col-md-6">
-                            <p class="small mb-1"><strong>Beginner:</strong></p>
+                            <p class="small mb-1"><strong th:text="|#{difficulty.1}:|">Beginner:</strong></p>
                             <ul class="small">
-                                <li>"List all devices in the database" (SELECT * FROM view_devices)</li>
-                                <li>"Find devices with status 'active'" (WHERE clause)</li>
+                                <li th:text="#{admin.tform.ex1}">"List all devices in the database" (SELECT * FROM view_devices)</li>
+                                <li th:text="#{admin.tform.ex2}">"Find devices with status 'active'" (WHERE clause)</li>
                             </ul>
                         </div>
                         <div class="col-md-6">
-                            <p class="small mb-1"><strong>Intermediate:</strong></p>
+                            <p class="small mb-1"><strong th:text="|#{difficulty.2}:|">Intermediate:</strong></p>
                             <ul class="small">
-                                <li>"Find average temperature by device" (GROUP BY, AVG)</li>
-                                <li>"Show measurements from the last 24 hours" (Date filtering)</li>
+                                <li th:text="#{admin.tform.ex3}">"Find average temperature by device" (GROUP BY, AVG)</li>
+                                <li th:text="#{admin.tform.ex4}">"Show measurements from the last 24 hours" (Date filtering)</li>
                             </ul>
                         </div>
                     </div>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Language switcher: include inside a navbar's <ul class="navbar-nav"> with
+     <li th:replace="~{fragments/lang-switch :: lang-switch}"></li> -->
+<li class="nav-item dropdown" th:fragment="lang-switch">
+    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+       aria-expanded="false" th:attr="aria-label=#{lang.switch}" th:title="#{lang.switch}">
+        <i class="bi bi-translate"></i>
+        <span th:text="${#strings.toUpperCase(#locale.language)}">EN</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <a class="dropdown-item lang-option" href="?lang=en" data-lang="en" lang="en"
+               th:classappend="${#locale.language == 'en'} ? 'active'">English</a>
+        </li>
+        <li>
+            <a class="dropdown-item lang-option" href="?lang=de" data-lang="de" lang="de"
+               th:classappend="${#locale.language == 'de'} ? 'active'">Deutsch</a>
+        </li>
+    </ul>
+    <script th:replace="~{fragments/lang-switch :: lang-switch-script}"></script>
+</li>
+
+<!-- Button variant for navbars without a <ul class="navbar-nav"> and for pages without a navbar:
+     <div th:replace="~{fragments/lang-switch :: lang-switch-button('btn-outline-light')}"></div> -->
+<div class="dropdown d-inline-block ms-2" th:fragment="lang-switch-button(btnClass)">
+    <button class="btn btn-sm dropdown-toggle" th:classappend="${btnClass}" type="button"
+            data-bs-toggle="dropdown" aria-expanded="false"
+            th:attr="aria-label=#{lang.switch}" th:title="#{lang.switch}">
+        <i class="bi bi-translate"></i>
+        <span th:text="${#strings.toUpperCase(#locale.language)}">EN</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <a class="dropdown-item lang-option" href="?lang=en" data-lang="en" lang="en"
+               th:classappend="${#locale.language == 'en'} ? 'active'">English</a>
+        </li>
+        <li>
+            <a class="dropdown-item lang-option" href="?lang=de" data-lang="de" lang="de"
+               th:classappend="${#locale.language == 'de'} ? 'active'">Deutsch</a>
+        </li>
+    </ul>
+    <script th:replace="~{fragments/lang-switch :: lang-switch-script}"></script>
+</div>
+
+<script th:fragment="lang-switch-script">
+    // Keep the current page's other query parameters when switching language
+    document.querySelectorAll('.lang-option').forEach(function (link) {
+        var params = new URLSearchParams(window.location.search);
+        params.set('lang', link.dataset.lang);
+        link.href = window.location.pathname + '?' + params.toString() + window.location.hash;
+    });
+</script>
+</body>
+</html>
