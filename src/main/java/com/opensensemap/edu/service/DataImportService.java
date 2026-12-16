@@ -77,6 +77,10 @@ public class DataImportService {
 
     // Max devices per region (keep total manageable for free tier)
     private static final int MAX_DEVICES_PER_REGION = 50;
+    // The new openSenseMap API returns at most 20 boxes per list call and
+    // ignores offset/page, so each region is split into GRID x GRID tiles.
+    private static final int BOX_LIST_LIMIT = 20;
+    private static final int GRID = 3;
     // Max measurements per sensor
     private static final int MAX_MEASUREMENTS_PER_SENSOR = 100;
     // Total measurement cap
@@ -180,6 +184,10 @@ public class DataImportService {
                         }
 
                         try {
+                            // The new API's list has no sensors, so fetch the full box.
+                            if (!box.has("sensors")) {
+                                box = fetchBoxDetails(boxId(box));
+                            }
                             int[] counts = importBox(box, !initialImport);
                             totalDevices++;
                             totalSensors += counts[0];
@@ -191,7 +199,7 @@ public class DataImportService {
                             }
                         } catch (Exception e) {
                             logger.warn("  Skipping box {} ({}): {}",
-                                    box.path("_id").asText(),
+                                    boxId(box),
                                     box.path("name").asText("?"),
                                     e.getMessage());
                         }
@@ -248,31 +256,48 @@ public class DataImportService {
 
     /**
      * Fetch boxes from openSenseMap API within a bounding box.
+     *
+     * The new API returns at most {@value #BOX_LIST_LIMIT} boxes per call, so
+     * the region is split into {@value #GRID} x {@value #GRID} tiles and the
+     * results are merged (duplicates removed by box id).
      */
     private List<JsonNode> fetchBoxes(double[] bbox) throws Exception {
+        Map<String, JsonNode> boxesById = new LinkedHashMap<>();
+        double latStep = (bbox[1] - bbox[0]) / GRID;
+        double lonStep = (bbox[3] - bbox[2]) / GRID;
+        int failedTiles = 0;
+
+        for (int i = 0; i < GRID; i++) {
+            for (int j = 0; j < GRID; j++) {
+                double[] tile = {
+                    bbox[0] + i * latStep, bbox[0] + (i + 1) * latStep,
+                    bbox[2] + j * lonStep, bbox[2] + (j + 1) * lonStep
+                };
+                try {
+                    for (JsonNode box : fetchBoxesInTile(tile)) {
+                        String id = boxId(box);
+                        if (!id.isEmpty()) boxesById.putIfAbsent(id, box);
+                    }
+                } catch (Exception e) {
+                    failedTiles++;
+                    logger.warn("  Tile failed: {}", e.getMessage());
+                }
+            }
+        }
+        if (failedTiles == GRID * GRID) {
+            throw new RuntimeException("all tiles failed");
+        }
+        return new ArrayList<>(boxesById.values());
+    }
+
+    /** One list call for a single tile (lat_min, lat_max, lon_min, lon_max). */
+    private List<JsonNode> fetchBoxesInTile(double[] bbox) throws Exception {
         String url = String.format(Locale.US,
-                "%s/boxes?bbox=%.4f,%.4f,%.4f,%.4f&format=json",
-                apiBaseUrl, bbox[2], bbox[0], bbox[3], bbox[1]);
+                "%s/boxes?bbox=%.4f,%.4f,%.4f,%.4f&format=json&limit=%d",
+                apiBaseUrl, bbox[2], bbox[0], bbox[3], bbox[1], BOX_LIST_LIMIT);
 
         logger.info("  Requesting: {}", url);
-
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .timeout(Duration.ofSeconds(60))
-                .GET()
-                .build();
-
-        HttpResponse<String> response = httpClient.send(request,
-                HttpResponse.BodyHandlers.ofString());
-
-        logger.info("  API response: status={}, body length={} chars",
-                response.statusCode(), response.body().length());
-
-        if (response.statusCode() != 200) {
-            throw new RuntimeException("API returned " + response.statusCode());
-        }
-
-        JsonNode root = objectMapper.readTree(response.body());
+        JsonNode root = getJson(url, Duration.ofSeconds(60));
         List<JsonNode> boxes = new ArrayList<>();
         if (root.isArray()) {
             root.forEach(boxes::add);
@@ -281,23 +306,54 @@ public class DataImportService {
     }
 
     /**
+     * Fetch one full box (with sensors, currentLocation and grouptag).
+     * The new API only includes these in GET /boxes/:boxId, not in the list.
+     */
+    private JsonNode fetchBoxDetails(String boxId) throws Exception {
+        return getJson(apiBaseUrl + "/boxes/" + boxId, Duration.ofSeconds(30));
+    }
+
+    private JsonNode getJson(String url, Duration timeout) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .timeout(timeout)
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request,
+                HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new RuntimeException("API returned " + response.statusCode() + " for " + url);
+        }
+        return objectMapper.readTree(response.body());
+    }
+
+    /** Old API uses "_id", new API list uses "id". Accept both. */
+    private static String boxId(JsonNode node) {
+        String id = node.path("_id").asText("");
+        return id.isEmpty() ? node.path("id").asText("") : id;
+    }
+
+    /**
      * Import a single box (device + sensors + measurements).
      *
      * @param upsert true to update existing devices/sensors on conflict
      */
     private int[] importBox(JsonNode box, boolean upsert) throws Exception {
-        String boxId = box.path("_id").asText();
+        String boxId = boxId(box);
         String name = box.path("name").asText("Unknown");
 
         // Extract coordinates [longitude, latitude]
         JsonNode coords = box.path("currentLocation").path("coordinates");
-        double longitude = coords.path(0).asDouble(0);
-        double latitude = coords.path(1).asDouble(0);
+        double longitude = coords.path(0).asDouble(box.path("longitude").asDouble(0));
+        double latitude = coords.path(1).asDouble(box.path("latitude").asDouble(0));
 
         // Extract other fields
         String description = box.path("description").asText(null);
         String image = box.path("image").asText(null);
         String website = box.path("weblink").asText(null);
+        if (website == null) website = box.path("link").asText(null); // new API name
         String exposure = box.path("exposure").asText("unknown").toLowerCase();
         String model = box.path("model").asText(null);
         String modelValue = mapModel(model);
@@ -366,7 +422,7 @@ public class DataImportService {
 
             if (sensors.isArray()) {
                 for (JsonNode sensor : sensors) {
-                    String sensorId = sensor.path("_id").asText();
+                    String sensorId = boxId(sensor);
                     String title = sensor.path("title").asText("Unknown");
                     String unit = sensor.path("unit").asText(null);
                     String sensorType = sensor.path("sensorType").asText(null);
@@ -467,7 +523,10 @@ public class DataImportService {
             for (JsonNode m : measurements) {
                 if (count >= MAX_MEASUREMENTS_PER_SENSOR) break;
 
+                // Old API: "createdAt" (ISO). New API: "time" ("2026-12-16 11:54:18.415+00").
+                // PostgreSQL's ::timestamptz understands both formats.
                 String timeStr = m.path("createdAt").asText(null);
+                if (timeStr == null) timeStr = m.path("time").asText(null);
                 if (timeStr == null) continue;
                 double value = m.path("value").asDouble(Double.NaN);
                 if (Double.isNaN(value)) {
